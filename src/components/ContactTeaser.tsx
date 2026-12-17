@@ -23,12 +23,9 @@ export default function ContactTeaser() {
       <Reveal delay={0.15} className="mt-10">
         <Link
           href="/contact"
-          className="group inline-flex items-center gap-3 rounded-full border border-border px-6 py-3 font-mono text-xs tracking-widest transition-colors hover:border-accent hover:text-accent"
+          className="pill"
         >
           GET IN TOUCH
-          <span className="transition-transform group-hover:translate-x-1">
-            →
-          </span>
         </Link>
       </Reveal>
     </section>

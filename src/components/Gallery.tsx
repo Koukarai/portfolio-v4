@@ -52,14 +52,18 @@ export default function Gallery({
       <span className="font-mono text-xs tracking-widest text-muted">
         GALLERY
       </span>
-      <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div
+        className={`mt-6 grid grid-cols-2 gap-4 ${
+          images.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"
+        }`}
+      >
         {images.map((image, i) => (
           <Reveal key={image.src} delay={i * 0.05}>
             {frame === "phone" ? (
               <PhoneFrame image={image} aspect={aspect} />
             ) : (
               <div
-                className={`relative ${aspect} overflow-hidden rounded-2xl bg-white/5`}
+                className={`relative ${aspect} overflow-hidden rounded-2xl bg-surface`}
               >
                 <Image
                   src={image.src}

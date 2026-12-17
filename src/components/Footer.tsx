@@ -74,9 +74,6 @@ export default function Footer() {
             >
               <span className="flex items-center gap-2 text-lg font-medium transition-colors group-hover:text-accent">
                 {cta.label}
-                <span className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">
-                  ↗
-                </span>
               </span>
               <span className="text-sm text-muted">{cta.sub}</span>
             </a>

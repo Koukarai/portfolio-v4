@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { timelineOptions } from "@/data/content";
+import { budgetOptions, projectTypes, timelineOptions } from "@/data/content";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -12,7 +12,7 @@ const MAX_MESSAGE_LENGTH = 5000;
 
 type Status = "idle" | "submitting" | "sent" | "error";
 /** Which field the current error belongs to, if any. Server errors have none. */
-type ErrorField = "name" | "email" | "message" | null;
+type ErrorField = "type" | "budget" | "name" | "email" | "message" | null;
 
 const ERROR_ID = "contact-form-error";
 
@@ -20,6 +20,8 @@ export default function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [projectType, setProjectType] = useState("");
+  const [budget, setBudget] = useState("");
   const [timeline, setTimeline] = useState("");
   // Honeypot. Real users never see this, so a filled value means a bot.
   const [website, setWebsite] = useState("");
@@ -44,6 +46,15 @@ export default function ContactForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+
+    if (!projectType) {
+      fail("Pick the kind of project.", "type");
+      return;
+    }
+    if (!budget) {
+      fail("Pick a budget, or \u201cNot sure yet\u201d.", "budget");
+      return;
+    }
 
     if (!name.trim() || !email.trim() || !message.trim()) {
       const firstEmpty: ErrorField = !name.trim()
@@ -72,6 +83,8 @@ export default function ContactForm() {
           name: name.trim(),
           email: email.trim(),
           message: message.trim(),
+          projectType,
+          budget,
           timeline,
           website,
         }),
@@ -88,6 +101,8 @@ export default function ContactForm() {
       setName("");
       setEmail("");
       setMessage("");
+      setProjectType("");
+      setBudget("");
       setTimeline("");
       setWebsite("");
     } catch {
@@ -96,7 +111,33 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-12 flex max-w-xl flex-col gap-6">
+    <form onSubmit={handleSubmit} noValidate className="mt-12 flex max-w-xl flex-col gap-8">
+      <Choices
+        legend="WHAT DO YOU NEED?"
+        name="projectType"
+        options={projectTypes}
+        value={projectType}
+        onChange={setProjectType}
+        invalid={status === "error" && errorField === "type"}
+      />
+      <Choices
+        legend="BUDGET"
+        name="budget"
+        options={budgetOptions}
+        value={budget}
+        onChange={setBudget}
+        invalid={status === "error" && errorField === "budget"}
+      />
+      <Choices
+        legend="TIMELINE"
+        optional
+        name="timeline"
+        options={timelineOptions}
+        value={timeline}
+        onChange={setTimeline}
+        invalid={false}
+      />
+
       <div className="flex flex-col gap-2">
         <label
           htmlFor="name"
@@ -140,41 +181,10 @@ export default function ContactForm() {
 
       <div className="flex flex-col gap-2">
         <label
-          htmlFor="timeline"
-          className="font-mono text-xs tracking-widest text-muted"
-        >
-          TIMELINE <span className="opacity-60">(OPTIONAL)</span>
-        </label>
-        <select
-          id="timeline"
-          name="timeline"
-          value={timeline}
-          onChange={(e) => setTimeline(e.target.value)}
-          className="border-b border-border bg-transparent py-2 text-lg outline-none transition-colors focus:border-accent"
-        >
-          {/* Options carry an explicit background because a transparent select
-              renders them unreadable against the dark theme on some browsers. */}
-          <option value="" className="bg-background text-foreground">
-            No preference
-          </option>
-          {timelineOptions.map((option) => (
-            <option
-              key={option}
-              value={option}
-              className="bg-background text-foreground"
-            >
-              {option}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label
           htmlFor="message"
           className="font-mono text-xs tracking-widest text-muted"
         >
-          MESSAGE
+          ABOUT THE PROJECT
         </label>
         <textarea
           id="message"
@@ -185,7 +195,7 @@ export default function ContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           className="resize-none border-b border-border bg-transparent py-2 text-lg outline-none transition-colors focus:border-accent"
-          placeholder="Tell me about your project..."
+          placeholder="Who it's for, what it needs to do, anything you've already got"
         />
       </div>
 
@@ -217,7 +227,7 @@ export default function ContactForm() {
         )}
         {status === "sent" && (
           <p className="text-sm text-accent">
-            Message sent. I&apos;ll get back to you soon.
+            Brief sent. I&apos;ll get back to you soon.
           </p>
         )}
       </div>
@@ -225,13 +235,69 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="group mt-2 inline-flex w-fit items-center gap-3 rounded-full border border-border px-6 py-3 font-mono text-xs tracking-widest transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+        className="pill mt-2 w-fit disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {status === "submitting" ? "SENDING…" : "SEND MESSAGE"}
-        <span className="transition-transform group-hover:translate-x-1">
-          →
-        </span>
+        {status === "submitting" ? "SENDING…" : "SEND THE BRIEF"}
       </button>
     </form>
+  );
+}
+
+/** A single choice drawn as pills. Real radio inputs, so keyboard and screen
+ * readers get the native behaviour; only the circle is hidden. */
+function Choices({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+  invalid,
+  optional,
+}: {
+  legend: string;
+  optional?: boolean;
+  name: string;
+  options: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+  invalid: boolean;
+}) {
+  return (
+    <fieldset
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? ERROR_ID : undefined}
+      className="flex flex-col gap-3"
+    >
+      <legend className="mb-3 font-mono text-xs tracking-widest text-muted">
+        {legend}
+        {optional && <span className="opacity-60"> (OPTIONAL)</span>}
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <label
+            key={option}
+            className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+              value === option
+                ? "border-accent text-accent"
+                : invalid
+                  ? "border-danger text-muted hover:text-foreground"
+                  : "border-border text-muted hover:border-foreground hover:text-foreground"
+            }`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option}
+              checked={value === option}
+              onChange={() => onChange(option)}
+              // An optional choice can be cleared by picking it again.
+              onClick={() => optional && value === option && onChange("")}
+              className="sr-only"
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

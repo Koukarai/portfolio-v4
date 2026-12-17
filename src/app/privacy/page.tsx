@@ -48,7 +48,7 @@ const ROW_BODY = "max-w-3xl leading-relaxed";
 export default function PrivacyPage() {
   return (
     <section className="px-6 py-24 sm:px-10 lg:px-16 xl:px-24">
-      <SectionHeading index="05" title="PRIVACY POLICY" />
+      <SectionHeading title="PRIVACY POLICY" />
 
       <h1 className="max-w-3xl text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
         Privacy Policy

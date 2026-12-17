@@ -41,7 +41,7 @@ function StackCard({
           <p className="mt-4 max-w-md text-muted">{project.description}</p>
         </div>
 
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white/5">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
           <Image
             src={project.image}
             alt=""

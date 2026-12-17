@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { site, timelineOptions } from "@/data/content";
+import {
+  budgetOptions,
+  projectTypes,
+  site,
+  timelineOptions,
+} from "@/data/content";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -84,7 +89,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const { name, email, message, timeline, website } = (body ?? {}) as Record<
+  const { name, email, message, projectType, budget, timeline, website } = (body ?? {}) as Record<
     string,
     unknown
   >;
@@ -124,6 +129,17 @@ export async function POST(request: Request) {
     );
   }
 
+  // Required, and only ever one of the values the form offers.
+  if (
+    !(projectTypes as readonly unknown[]).includes(projectType) ||
+    !(budgetOptions as readonly unknown[]).includes(budget)
+  ) {
+    return NextResponse.json(
+      { error: "Please choose a project type and a budget." },
+      { status: 400 },
+    );
+  }
+
   // Optional, but if present it has to be one of the values the form offers.
   // Never interpolate an arbitrary client string into the email body.
   const timelineValue = typeof timeline === "string" ? timeline.trim() : "";
@@ -152,12 +168,15 @@ export async function POST(request: Request) {
     from: "Portfolio Contact Form <onboarding@resend.dev>",
     to: site.email,
     replyTo: email.trim(),
-    subject: `Project inquiry from ${name.trim()}`,
+    subject: `${projectType} brief from ${name.trim()} (${budget})`,
     text: [
+      `Project: ${projectType}`,
+      `Budget: ${budget}`,
+      `Timeline: ${timelineValue || "Not specified"}`,
+      "",
       message.trim(),
       "",
       `From: ${name.trim()} (${email.trim()})`,
-      `Timeline: ${timelineValue || "Not specified"}`,
     ].join("\n"),
   });
 

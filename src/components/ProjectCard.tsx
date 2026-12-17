@@ -10,7 +10,7 @@ export default function ProjectCard({ project }: { project: Project }) {
         href={`/work/${project.slug}`}
         className="group grid gap-5 border-b border-border py-8 sm:grid-cols-[auto_1fr_auto] sm:items-start"
       >
-        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-white/5 sm:h-28 sm:w-28">
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-surface sm:h-28 sm:w-28">
           <Image
             src={project.image}
             alt=""
@@ -39,7 +39,7 @@ export default function ProjectCard({ project }: { project: Project }) {
             {project.tools.map((tool) => (
               <span
                 key={tool}
-                className="rounded-full border border-border px-3 py-1 font-mono text-[10px] tracking-widest text-muted"
+                className="rounded-full border border-border px-3 py-1 font-mono text-[11px] tracking-widest text-muted"
               >
                 {tool}
               </span>
@@ -47,12 +47,6 @@ export default function ProjectCard({ project }: { project: Project }) {
           </div>
         </div>
 
-        <span
-          aria-hidden
-          className="hidden shrink-0 self-center font-mono text-accent transition-transform group-hover:translate-x-1 sm:block"
-        >
-          →
-        </span>
       </Link>
     </Reveal>
   );

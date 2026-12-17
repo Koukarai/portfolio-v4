@@ -10,6 +10,11 @@
   /* 5.26:1 on this background. Tailwind's red-500 only clears AA on the dark
      theme, so the danger colour is tokenised per theme rather than hardcoded. */
   --danger: #ef4444;
+  /* Image placeholders and quiet fills: the same 5% tint, flipped per theme. */
+  --surface: rgb(242 242 240 / 0.05);
+  --bubble: #161617;
+  --bubble-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 8px 24px -12px rgb(0 0 0 / 0.8);
 }
 
 .light {
@@ -20,6 +25,10 @@
   --border: rgba(10, 10, 10, 0.1);
   /* red-500 is only 3.36:1 here, which fails AA. red-700 gives 5.77:1. */
   --danger: #b91c1c;
+  --surface: rgb(10 10 10 / 0.05);
+  --bubble: #ffffff;
+  --bubble-shadow: 0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px -12px rgb(0 0 0 / 0.18);
 }
 
 @theme inline {
@@ -29,16 +38,78 @@
   --color-accent: var(--accent);
   --color-border: var(--border);
   --color-danger: var(--danger);
+  --color-surface: var(--surface);
+  /* The one easing curve: fast out, long settle. */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
 
-* {
-  border-color: var(--border);
+/* In the base layer so border-* utilities (hover:border-accent and the like)
+   can override it. Unlayered, it beat every one of them. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  /* One focus ring for every control, keyboard only. Components that need
+     a different offset (the client bubbles) set their own. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--accent);
+  }
+}
+
+/* The site's pill button. Presses in slightly, like a physical key. */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.1em;
+  transition: color 0.2s, border-color 0.2s, scale 0.2s var(--ease-out-expo);
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
 }
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: var(--border) transparent;
 }
 
 body {

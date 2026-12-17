@@ -15,12 +15,9 @@ export default function AboutTeaser() {
       <Reveal delay={0.1} className="mt-8">
         <Link
           href="/about"
-          className="group inline-flex items-center gap-2 font-mono text-xs tracking-widest text-muted transition-colors hover:text-accent"
+          className="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-muted transition-colors hover:text-accent"
         >
           MORE ABOUT ME
-          <span className="transition-transform group-hover:translate-x-1">
-            →
-          </span>
         </Link>
       </Reveal>
     </section>

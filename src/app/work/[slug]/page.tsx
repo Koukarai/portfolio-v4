@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BeforeAfter from "@/components/BeforeAfter";
 import Gallery from "@/components/Gallery";
 import Reveal from "@/components/Reveal";
 import { TestimonialFigure } from "@/components/Testimonials";
@@ -85,11 +86,8 @@ export default async function ProjectPage({
       <Reveal>
         <Link
           href="/work"
-          className="group inline-flex items-center gap-2 font-mono text-xs tracking-widest text-muted transition-colors hover:text-accent"
+          className="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-muted transition-colors hover:text-accent"
         >
-          <span className="transition-transform group-hover:-translate-x-1">
-            ←
-          </span>
           BACK TO WORK
         </Link>
       </Reveal>
@@ -114,12 +112,9 @@ export default async function ProjectPage({
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-6 inline-flex items-center gap-3 rounded-full border border-border px-6 py-3 font-mono text-xs tracking-widest transition-colors hover:border-accent hover:text-accent"
+            className="pill mt-6"
           >
             VISIT {liveHost}
-            <span className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">
-              ↗
-            </span>
           </a>
         </Reveal>
       )}
@@ -139,15 +134,32 @@ export default async function ProjectPage({
         </Reveal>
       )}
 
+      {study?.results && study.results.length > 0 && (
+        <Reveal delay={0.15}>
+          <dl className="mt-10 grid gap-8 sm:grid-cols-3">
+            {study.results.map((result) => (
+              <div key={result.label} className="flex flex-col-reverse justify-end gap-2">
+                <dt className="max-w-[16rem] text-sm leading-snug text-muted">
+                  {result.label}
+                </dt>
+                <dd className="text-3xl font-medium tracking-tight sm:text-4xl">
+                  {result.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      )}
+
       <Reveal delay={0.15}>
-        <div className="relative mt-10 aspect-video overflow-hidden rounded-2xl bg-white/5">
+        <div className="relative mt-10 aspect-video overflow-hidden rounded-2xl bg-surface">
           <Image
             src={project.image}
             alt=""
             fill
             priority
             sizes="(min-width: 1280px) calc(100vw - 12rem), (min-width: 1024px) calc(100vw - 8rem), (min-width: 640px) calc(100vw - 5rem), calc(100vw - 3rem)"
-            className="object-cover"
+            className="object-cover object-top"
           />
         </div>
       </Reveal>
@@ -183,6 +195,12 @@ export default async function ProjectPage({
         frame={project.galleryFrame}
       />
 
+      {study?.beforeAfter && (
+        <div className="max-w-4xl">
+          <BeforeAfter {...study.beforeAfter} />
+        </div>
+      )}
+
       {study && hasNarrative && (
         <div className="mt-24 max-w-2xl">
           {study.problem && study.problem.length > 0 && (
@@ -205,7 +223,7 @@ export default async function ProjectPage({
                 </h2>
                 <div className="mt-5 flex flex-col gap-5">
                   {section.body.map((paragraph) => (
-                    <p key={paragraph} className="leading-relaxed text-muted">
+                    <p key={paragraph} className="text-[1.0625rem] leading-[1.75] text-foreground/75">
                       {paragraph}
                     </p>
                   ))}
@@ -234,7 +252,7 @@ export default async function ProjectPage({
       <div className="mt-24 flex flex-col justify-between gap-6 border-t border-border pt-8 sm:flex-row">
         <Link href={`/work/${prev.slug}`} className="group flex flex-col gap-1">
           <span className="font-mono text-xs tracking-widest text-muted">
-            ← PREVIOUS
+            PREVIOUS
           </span>
           <span className="text-lg font-medium transition-colors group-hover:text-accent">
             {prev.title}
@@ -245,7 +263,7 @@ export default async function ProjectPage({
           className="group flex flex-col gap-1 sm:items-end sm:text-right"
         >
           <span className="font-mono text-xs tracking-widest text-muted">
-            NEXT →
+            NEXT
           </span>
           <span className="text-lg font-medium transition-colors group-hover:text-accent">
             {next.title}

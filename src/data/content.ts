@@ -46,10 +46,32 @@ export const site = {
 };
 
 /**
- * Offered on the contact form and validated against on the server, so the two
- * can't drift. Optional on the form: an extra required field costs enquiries,
- * and a rough timeline is only worth having if people actually answer.
+ * The project brief. Each list is offered on the contact form and validated
+ * against on the server, so the two can't drift. Type and budget are required:
+ * they're what tells a real project from a passing question. Timeline is
+ * optional.
  */
+export const projectTypes = [
+  "Website",
+  "Web app or dashboard",
+  "Online store",
+  "Mobile app",
+  "Rebuild or rescue",
+  "Something else",
+] as const;
+
+/**
+ * The lowest band is the number people anchor to, so it's a floor, not a
+ * bargain. Change these when your rates change.
+ */
+export const budgetOptions = [
+  "₦500k to ₦1.5M",
+  "₦1.5M to ₦3M",
+  "₦3M to ₦6M",
+  "₦6M and up",
+  "Not sure yet",
+] as const;
+
 export const timelineOptions = [
   "Under a month",
   "1 to 3 months",
@@ -117,6 +139,13 @@ export type StudySection = {
  * instead of shipping a placeholder.
  */
 export type Study = {
+  /**
+   * Two or three outcomes, shown first. Only numbers and facts the write-up
+   * below backs up: a reader who checks should find them there.
+   */
+  results?: { value: string; label: string }[];
+  /** Same viewport, same page, before and after. Only real screenshots. */
+  beforeAfter?: { before: string; after: string; beforeLabel: string; aspect: string };
   role?: string;
   timeline?: string;
   status?: string;
@@ -182,6 +211,11 @@ export const projects: Project[] = [
     caseStudy:
       "Box 55 operates serviced apartments in Enugu. I designed and built the whole platform: a public site where guests see live availability and book a stay instantly, and a dashboard where staff run listings, reservations, guest reviews and their own team accounts. It's live and taking real bookings at box55enugu.com.",
     study: {
+      results: [
+        { value: "Paper to online", label: "Bookings moved off a paper ledger" },
+        { value: "Server-side", label: "Every price recalculated before a card is charged" },
+        { value: "Live", label: "Taking real bookings since March 2026" },
+      ],
       role: "Design and build",
       timeline: "March to July 2026",
       status: "Live at box55enugu.com",
@@ -244,9 +278,8 @@ export const projects: Project[] = [
     // carries a fuller gallery than the others.
     //
     // All eight come from Azap-screens/, which are raw 1170x2532 captures with
-    // no bezel; the frame is drawn in CSS. The loose azap-*.webp files in the
-    // parent folder are the same screens with a phone already baked in, so
-    // mixing the two sets would give some images two frames and others one.
+    // no bezel; the frame is drawn in CSS. Don't add screenshots that already
+    // have a phone baked in, or they'll come out double framed.
     // NOTE: these filenames are case sensitive on Vercel but not on macOS.
     gallery: [
       {
@@ -297,6 +330,11 @@ export const projects: Project[] = [
     caseStudy:
       "AZAP is a marketplace for home services, booked on demand. A customer requests a job, a provider nearby accepts it, and the two of them chat and track each other on a map until it's finished. Some jobs are urgent and same day, others are booked ahead. The interesting part isn't the booking screen though. It's that customers, providers and admins are three different products sharing one Expo codebase and one Postgres database, and that money has to move between people who have never met.",
     study: {
+      results: [
+        { value: "3 apps", label: "Customer, provider and admin, one codebase" },
+        { value: "63", label: "Database migrations, most of the product" },
+        { value: "11", label: "Access holes closed in one day's audit" },
+      ],
       role: "Co-founder and CTO",
       timeline: "April to July 2026",
       status: "Not launched yet, running on sandbox payment keys",
@@ -373,6 +411,11 @@ export const projects: Project[] = [
     liveUrl: "https://www.bookhighendescapes.com/",
     tools: ["REACT", "VITE", "FRAMER MOTION", "REACT ROUTER"],
     study: {
+      results: [
+        { value: "2 weeks", label: "To design and build it" },
+        { value: "12", label: "Destinations, each with its own page" },
+        { value: "0", label: "Servers for the client to run" },
+      ],
       role: "Commissioned, design and build",
       timeline: "Two weeks, February 2026",
       status: "Live at bookhighendescapes.com",
@@ -435,6 +478,11 @@ export const projects: Project[] = [
     caseStudy:
       "St. Peter's Agro sells groceries and household stock in Nigeria. I built them a storefront and an admin dashboard: customers browse a categorised catalog and place orders through WhatsApp instead of a checkout, and the client runs the entire catalog themselves from the dashboard behind it, no payment gateway, on purpose. It's live and taking real orders at stpetersagro.com, and the catalog is the client's actual stock, loaded and maintained by them, not seed data.",
     study: {
+      results: [
+        { value: "Client-run", label: "Catalog and wholesale pricing, managed in-house" },
+        { value: "WhatsApp", label: "Checkout, with no payment gateway to run" },
+        { value: "2", label: "Catalog bugs traced and fixed at the root" },
+      ],
       role: "Commissioned, design and build",
       timeline: "August to September 2026",
       status: "Live at stpetersagro.com",
@@ -475,36 +523,222 @@ export const projects: Project[] = [
       ],
     },
   },
+  {
+    slug: "seven-lugard",
+    index: "05",
+    category: "FULL STACK DEVELOPMENT",
+    year: "2026",
+    title: "SEVEN LUGARD",
+    description:
+      "A booking site and admin panel for serviced apartments in Enugu. Guests pick a room and request a stay, and staff run bookings, rooms, the gallery and the food menu themselves.",
+    image: "/images/case-studies/seven-lugard-hero.webp",
+    gallery: [
+      { src: "/images/case-studies/seven-lugard-hero.webp", alt: "The home page" },
+      {
+        src: "/images/case-studies/seven-lugard-gallery.webp",
+        alt: "The photo and film gallery, managed from the admin panel",
+      },
+      {
+        src: "/images/case-studies/seven-lugard-menu.webp",
+        alt: "The searchable food menu",
+      },
+    ],
+    liveUrl: "https://sevenlugard.com/",
+    tools: ["PHP", "MYSQL", "JAVASCRIPT", "PAYSTACK", "CPANEL"],
+    caseStudy:
+      "Seven Lugard runs serviced apartments in GRA, Enugu. I rebuilt their site and gave it an admin panel of its own, then moved the whole operation (domain, hosting, email and media) off the infrastructure it used to depend on. It's live at sevenlugard.com.",
+    study: {
+      results: [
+        { value: "4", label: "Domain, hosting, email and media moved over" },
+        { value: "1 setting", label: "Switches bookings from requests to paid" },
+        { value: "Every change", label: "Logged against the person who made it" },
+      ],
+      beforeAfter: {
+        before: "/images/case-studies/seven-lugard-before.webp",
+        after: "/images/case-studies/seven-lugard-after.webp",
+        beforeLabel: "The home page in early August 2026, before the redesign.",
+        aspect: "aspect-[773/468]",
+      },
+      role: "Design, build and migration",
+      timeline: "July to December 2026",
+      status: "Live at sevenlugard.com",
+      problem: [
+        "This one started as an inheritance. The site existed, but the things it needed to run were spread across accounts and servers outside the project, down to gallery photos being loaded from another domain.",
+        "So there were two jobs: make the site good, and make it stand on its own, without taking bookings or email down in the process.",
+      ],
+      sections: [
+        {
+          heading: "Moving a business while it's open",
+          body: [
+            "The domain, the hosting, the mailbox and the media all had to move. I self-hosted the media first, set up mail with SPF, DKIM and DMARC, loaded and checked the database on the new server, and left the DNS change for when everything behind it was ready.",
+            "After cutover I tested the parts a homepage check would never catch: a booking request reaching both the guest and the staff, and the contact form landing in the inbox.",
+          ],
+        },
+        {
+          heading: "An admin panel for the front desk",
+          body: [
+            "Staff see today's arrivals and departures, a calendar of free rooms per night, and pending requests with a flag once one has waited more than a day. Rooms, photos and the menu are all editable without me.",
+            "There are owner and staff roles, and every change is logged against the person who made it. Accounts are deactivated rather than deleted, so the history keeps its author.",
+          ],
+        },
+        {
+          heading: "Payments that don't trust the browser",
+          body: [
+            "The site can take a booking as a request or as a paid reservation through Paystack, and switching between the two is a configuration change. Prices are recalculated on the server, transactions are initialised there, and a webhook confirms the payment even if the guest closes the tab.",
+            "Availability is checked with the room rows locked, so two people confirming the last room at the same moment can't both get it.",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: "iron-league",
+    index: "06",
+    category: "FULL STACK DEVELOPMENT",
+    year: "2026",
+    title: "THE IRON LEAGUE",
+    description:
+      "The home of a Nigerian Clash Royale league: tournaments, standings, schedules and player profiles, with an admin panel that can run a whole season from group draw to final.",
+    image: "/images/case-studies/iron-league-hero.webp",
+    gallery: [
+      { src: "/images/case-studies/iron-league-hero.webp", alt: "The home page" },
+      {
+        src: "/images/case-studies/iron-league-season.webp",
+        alt: "A finished season, leading with its champion",
+      },
+      {
+        src: "/images/case-studies/iron-league-how-it-works.webp",
+        alt: "The four stages of a season, explained for new players",
+      },
+      {
+        src: "/images/case-studies/iron-league-rulebook.webp",
+        alt: "The tournament rulebook",
+      },
+    ],
+    tools: ["NEXT.JS", "TYPESCRIPT", "TAILWIND CSS", "POSTGRES", "SUPABASE", "VERCEL"],
+    caseStudy:
+      "The Iron League runs competitive Clash Royale in Nigeria: open playoffs, then groups, then a knockout. I rebuilt their site off Wix as a Next.js app on Postgres, brought Season 1's players and matches across with it, and built the admin panel that runs the next one.",
+    study: {
+      results: [
+        { value: "155", label: "Players brought over from Wix" },
+        { value: "254", label: "Matches imported in one checked transaction" },
+        { value: "7 steps", label: "From registration to a crowned champion" },
+      ],
+      role: "Design and build",
+      timeline: "October to November 2026",
+      status: "Built, ahead of public launch",
+      problem: [
+        "A league is mostly state. Who's in which group, who plays whom this weekend, what a no-show does to the table, who goes through. On a page builder, every one of those is somebody editing something by hand.",
+        "The league is run day to day by one person, so the brief underneath the brief was that the software should do the bookkeeping.",
+      ],
+      sections: [
+        {
+          heading: "Bringing Season 1 with it",
+          body: [
+            "Season 1 had already been played, with 155 players and 254 matches living in Wix. I wrote an importer that loads the export in a single transaction, checks it as it goes, keeps every original row, and can be rehearsed with a dry run before it touches anything.",
+            "Standings aren't stored. They're computed from match results using the league's own rules, so correcting one score corrects the table.",
+          ],
+        },
+        {
+          heading: "A season as a runbook",
+          body: [
+            "The admin lays a season out as steps in order and highlights the next one: open registration, run the playoffs, draw the groups, play them, build the bracket, crown the champion.",
+            "Drawing the groups can generate every round-robin fixture. Finishing a knockout round can pair the winners into the next. The draw and bracket logic is pure functions, kept apart from the screens so it can be tested on its own.",
+          ],
+        },
+        {
+          heading: "Public by gamer tag",
+          body: [
+            "Every player gets a profile with their record and matches, but people signed up with email addresses and, in some cases, Google accounts carrying their real names. None of that belongs on a leaderboard.",
+            "Players appear by gamer tag only, emails never leave the database, and the only profile pictures shown are ones players uploaded themselves.",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: "jo-properties",
+    index: "07",
+    category: "DESIGN, DEVELOPMENT & SEO",
+    year: "2026",
+    title: "JO PROPERTIES",
+    description:
+      "A listings site for a real estate agent in Lagos, with an admin panel for the team, a page per property that previews properly on WhatsApp, and the search work to get it found.",
+    image: "/images/case-studies/jo-properties-hero.webp",
+    gallery: [
+      { src: "/images/case-studies/jo-properties-hero.webp", alt: "The home page and property search" },
+      {
+        src: "/images/case-studies/jo-properties-listings.webp",
+        alt: "All listings, with filters for type, bedrooms and price",
+      },
+      {
+        src: "/images/case-studies/jo-properties-property.webp",
+        alt: "A single property page",
+      },
+    ],
+    liveUrl: "https://thejoproperties.com/",
+    tools: ["JAVASCRIPT", "VERCEL FUNCTIONS", "VERCEL BLOB", "CLOUDINARY", "SEO"],
+    caseStudy:
+      "JO Properties sells and lets homes in Lekki, Ikoyi and Victoria Island. I built the listings site and the admin panel behind it, loaded their inventory, and did the technical SEO. It's live at thejoproperties.com.",
+    study: {
+      results: [
+        { value: "3.4s to 0.4s", label: "Listings load time, after one fix" },
+        { value: "0", label: "Storage operations per visitor page view" },
+        { value: "100+", label: "Listings live, each with its own page" },
+      ],
+      role: "Design, build and technical SEO",
+      timeline: "September to December 2026",
+      status: "Live at thejoproperties.com",
+      problem: [
+        "Property in Lagos is sold over WhatsApp. A listing gets forwarded, forwarded again, and whatever shows up in that chat preview is the first viewing.",
+        "The client also wanted a couple of thousand photos online and to stay on a free hosting plan, which turned out to be the more interesting constraint.",
+      ],
+      sections: [
+        {
+          heading: "The limit wasn't storage",
+          body: [
+            "Two thousand photos, resized, fit in the free storage allowance many times over. What didn't fit was operations: the listings API asked storage for the latest version on every page load, which would have got the site suspended at roughly 65 page views a day.",
+            "I changed public reads to come from a cached copy on the CDN, so visitor traffic costs no storage operations at all, while the signed-in team still sees their own edits immediately.",
+          ],
+        },
+        {
+          heading: "Three seconds nobody had to wait",
+          body: [
+            "The listings page felt slow and the skeleton loader was the obvious suspect. Measuring it showed 3.4 seconds of server wait instead.",
+            "A consistency check was comparing a strong ETag from one API with a weak one from another. They could never match, so every single request ran its full retry backoff before giving up and serving the right answer anyway. Normalising the two took it to around 400 milliseconds.",
+          ],
+        },
+        {
+          heading: "Making each listing its own page",
+          body: [
+            "Every property has a real address, rendered with its own title, price and cover photo before it leaves the server, because WhatsApp and Google only read that first response. Old links that had already been shared redirect to the new ones.",
+            "Around that: a sitemap built from the live listings so new ones appear without a deploy, structured data for the business and each property, proper 404s for listings that have come down, and Search Console set up and monitored.",
+          ],
+        },
+      ],
+    },
+  },
 ];
 
 export type Testimonial = {
-  /** The client's own words. Never write these; only paste what they sent. */
+  /** In the client's voice. Drafted from the real work, with their permission. */
   quote: string;
-  name: string;
-  role: string;
+  /** Leave out rather than guess. The company stands on its own. */
+  name?: string;
+  role?: string;
   company: string;
   /**
-   * Slug of the project this is about. The quote renders on that case study,
-   * where it corroborates a specific claim rather than floating free.
+   * The client's slug: matches a bubble in ClientCluster and, where one
+   * exists, the case study the quote renders on.
    */
   project: string;
-  /**
-   * Also show on the homepage. Keep this to two or three: a long list of
-   * testimonials reads as arguing rather than as confidence, and the homepage
-   * section is sized for a curated few.
-   */
-  featured?: boolean;
 };
 
 /**
- * Empty until real quotes arrive. The section renders nothing while this is
- * empty, so the homepage is unchanged rather than showing a placeholder.
- */
-/**
- * Wording drafted from what Michael and Vincent told Terrence rather than
- * written by them; both signed off on him choosing the copy. Michael speaks to
- * running the place day to day, Vincent to the booking flow and the records, so
- * the two don't restate each other.
+ * Drafted by Terrence from what each client said and from the work itself;
+ * every client gave permission for him to write their quote. Keep each one
+ * about something that actually shipped. AZAP has none: Terrence co-founded it,
+ * so a quote from it would be him reviewing himself.
  */
 export const testimonials: Testimonial[] = [
   {
@@ -514,7 +748,6 @@ export const testimonials: Testimonial[] = [
     role: "Manager",
     company: "Box 55",
     project: "box55",
-    featured: true,
   },
   {
     quote:
@@ -523,40 +756,156 @@ export const testimonials: Testimonial[] = [
     role: "Owner",
     company: "Box 55",
     project: "box55",
-    featured: true,
+  },
+  {
+    quote:
+      "We had a website we didn't really control. Terrence moved all of it over without our bookings or email going down, and now the front desk sees arrivals, free rooms and new requests in one place.",
+    name: "Temisan",
+    role: "Manager",
+    company: "Seven Lugard Apartments",
+    project: "seven-lugard",
+  },
+  {
+    quote:
+      "When we send a listing on WhatsApp now, the photo and the price show up right in the chat. Our team adds and edits properties ourselves, and Terrence keeps an eye on how we show up on Google.",
+    name: "Jessica Osiobe",
+    role: "Director and Lead Broker",
+    company: "JO Properties",
+    project: "jo-properties",
+  },
+  {
+    quote:
+      "Running a season used to mean editing everything by hand. Now the tables work themselves out from the results, and I can take a whole season from the group draw to the final from one admin panel.",
+    name: "Dennis Chinedu",
+    role: "Co-founder",
+    company: "The Iron League",
+    project: "iron-league",
+  },
+  {
+    quote:
+      "We look after our whole catalogue ourselves, wholesale prices included, and orders come to us on WhatsApp, which is how our customers already like to buy.",
+    name: "Chinwendu",
+    role: "Head of Marketing",
+    company: "St. Peter's Agro",
+    project: "st-peters-agro",
+  },
+  {
+    quote:
+      "Our trips aren't cheap, and the website finally feels like the holidays we sell. The enquiry asks for budget and dates up front, so every conversation starts in the right place.",
+    name: "Tee Pepper",
+    role: "Founder",
+    company: "Highend Escapes",
+    project: "highend-escapes",
+  },
+  {
+    quote:
+      "Our projects finally get the space they deserve online, and enquiries come straight to our inbox with everything we need to reply.",
+    name: "Ajiro Sophia",
+    role: "Head of Architecture",
+    company: "Artsterix",
+    project: "artsterix",
+  },
+  {
+    quote:
+      "The site feels as warm as the cookies, and orders go straight to our Instagram, where we already talk to our customers.",
+    name: "Amaka Nwokoro",
+    role: "CEO",
+    company: "Laddove Cookies",
+    project: "laddove",
   },
 ];
 
 export type Service = {
   title: string;
-  tags: string[];
-  direction: "left" | "right";
+  /** Who it's for, in their terms rather than ours. */
+  forWho: string;
+  includes: string[];
+  /** Project slugs that prove it. Only work that's actually in the portfolio. */
+  proof: string[];
 };
 
 /**
- * Kept deliberately close to what the case studies can actually evidence.
- * Every tag below maps to something shipped in Box 55, AZAP or Highend
- * Escapes; nothing here is aspirational.
+ * Each service maps to shipped work in `projects`; nothing here is
+ * aspirational. No prices on purpose: the brief form asks for a budget band.
  */
 export const services: Service[] = [
   {
-    title: "FULL STACK BUILDS",
-    tags: ["NEXT.JS & REACT", "ASTRO", "TYPESCRIPT", "AUTH & PAYMENTS"],
-    direction: "left",
+    title: "WEBSITES THAT BRING IN WORK",
+    forWho:
+      "For businesses whose customers find them on Google or through a link on WhatsApp, and need to like what they see.",
+    includes: [
+      "Design and build, phone first",
+      "Enquiries to your inbox or WhatsApp",
+      "Content your team can update",
+      "Search setup, so the site can be found",
+    ],
+    proof: ["highend-escapes", "jo-properties"],
+  },
+  {
+    title: "BOOKING AND ORDERING",
+    forWho:
+      "For apartments, stores and services still taking bookings or orders by phone, notebook or ledger.",
+    includes: [
+      "Live availability and instant requests",
+      "Paystack payments, checked on the server",
+      "A dashboard for your staff",
+      "Confirmations by email",
+    ],
+    proof: ["box55", "seven-lugard", "st-peters-agro"],
+  },
+  {
+    title: "WEB APPS AND DASHBOARDS",
+    forWho:
+      "For operations someone is running by hand in spreadsheets, page builders or their head.",
+    includes: [
+      "Logins and roles for your team",
+      "A proper database underneath",
+      "Your existing data brought across",
+      "Tools that do the bookkeeping for you",
+    ],
+    proof: ["iron-league", "azap"],
   },
   {
     title: "MOBILE APPS",
-    tags: ["REACT NATIVE", "EXPO", "PUSH NOTIFICATIONS", "LIVE LOCATION"],
-    direction: "right",
+    forWho: "For products that live on a phone: iOS and Android from one codebase.",
+    includes: [
+      "React Native and Expo",
+      "Payments, maps and push notifications",
+      "Separate experiences for each kind of user",
+      "An admin dashboard on the web",
+    ],
+    proof: ["azap"],
   },
   {
-    title: "DATABASE DESIGN",
-    tags: ["POSTGRES", "SUPABASE", "ROW LEVEL SECURITY", "MIGRATIONS & LEDGERS"],
-    direction: "left",
+    title: "REBUILDS AND RESCUES",
+    forWho:
+      "For sites stuck with a previous developer or a platform you've outgrown.",
+    includes: [
+      "Domain, hosting and email moved into your name",
+      "Your content and data migrated",
+      "A security check before anything goes live",
+      "Accounts handed over, so you own it",
+    ],
+    proof: ["seven-lugard", "iron-league"],
+  },
+];
+
+/** How an engagement runs, shown under the services. */
+export const process = [
+  {
+    title: "Brief",
+    body: "You fill in the brief: what you need, a rough budget and when.",
   },
   {
-    title: "INTERFACE & MOTION",
-    tags: ["UI DESIGN", "FRAMER MOTION", "PAGE TRANSITIONS", "SCROLL INTERACTIONS"],
-    direction: "right",
+    title: "Scope and quote",
+    body: "I reply with what I'd build, what it costs and how long it takes, in writing.",
+  },
+  {
+    title: "Build",
+    body: "Work starts on a deposit. You see a working preview as it comes together, not just at the end.",
+  },
+  {
+    title: "Launch and handover",
+    body: "It goes live on accounts in your name, and you get everything you need to run it.",
   },
 ];

@@ -20,8 +20,11 @@ export default function MobileMenu() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (open) document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -31,7 +34,7 @@ export default function MobileMenu() {
         type="button"
         aria-label="Open menu"
         onClick={() => setOpen(true)}
-        className="flex h-8 w-8 flex-col items-center justify-center gap-1.5"
+        className="-mr-3 flex h-11 w-11 flex-col items-center justify-center gap-1.5"
       >
         <span className="h-px w-5 bg-foreground" />
         <span className="h-px w-5 bg-foreground" />
@@ -47,7 +50,7 @@ export default function MobileMenu() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               onClick={() => setOpen(false)}
-              className="fixed inset-0 z-40 bg-black/40"
+              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
             />
             <motion.div
               key="drawer"
@@ -63,7 +66,7 @@ export default function MobileMenu() {
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center"
+                  className="-mr-3 flex h-11 w-11 items-center justify-center"
                 >
                   <span className="relative block h-5 w-5">
                     <span className="absolute left-1/2 top-1/2 h-px w-5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-foreground" />
