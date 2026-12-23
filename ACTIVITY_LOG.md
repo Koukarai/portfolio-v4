@@ -5,6 +5,15 @@ was verified, and what's left.
 
 ---
 
+## 2026-12-23 — Redesign released
+
+Terrence confirmed that all the client reviews are approved and gave the go-ahead
+to deploy. The preview passed first: 13 pages load, no broken internal links, no
+sideways scroll at 375px, a made-up address gives a 404. Rollback point: the
+previous live deployment, commit `80f886c`.
+
+---
+
 ## 2026-12-23 — Nav fix on Services, and why the local form failed
 
 Both reported by Terrence.
