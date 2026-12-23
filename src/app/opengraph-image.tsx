@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { site } from "@/data/content";
 
-export const alt = "Terrence, Creative Frontend Developer";
+export const alt = "Terrence, full-stack developer in Enugu";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -29,35 +30,22 @@ export default async function Image() {
           fontFamily: "Geist",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 12,
-              height: 12,
-              borderRadius: 999,
-              background: "#c9ff3c",
-              display: "flex",
-            }}
-          />
-          <div style={{ fontSize: 26, letterSpacing: 4, color: "#8a8a86" }}>
-            OPEN TO WORK
-          </div>
-        </div>
+        <div style={{ fontSize: 34, color: "#c9ff3c", display: "flex" }}>Terrence</div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
-              fontSize: 160,
+              fontSize: 124,
               fontWeight: 500,
               lineHeight: 0.95,
               letterSpacing: -4,
               display: "flex",
             }}
           >
-            Terrence
+            {site.heroHeadline}
           </div>
           <div style={{ fontSize: 34, color: "#8a8a86", marginTop: 24, display: "flex" }}>
-            Creative Frontend Developer
+            Full-stack developer in Enugu
           </div>
         </div>
       </div>

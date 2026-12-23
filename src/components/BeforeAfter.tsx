@@ -22,19 +22,17 @@ export default function BeforeAfter({
   const [split, setSplit] = useState(50);
 
   return (
-    <figure className="mt-16">
-      <span className="font-mono text-xs tracking-widest text-muted">
-        BEFORE AND AFTER
-      </span>
+    <figure>
+      <h2 className="display-2">Before and after.</h2>
       <div
-        className={`relative mt-6 ${aspect} select-none overflow-hidden rounded-2xl border border-border`}
+        className={`relative mt-10 max-w-4xl ${aspect} select-none overflow-hidden rounded-2xl border border-border`}
       >
-        <Image src={after} alt="The site now" fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
+        <Image src={after} alt="The site now" fill sizes="(min-width: 1024px) 56rem, 100vw" className="object-cover" />
         <div
           className="absolute inset-0"
           style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
         >
-          <Image src={before} alt={beforeLabel} fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
+          <Image src={before} alt={beforeLabel} fill sizes="(min-width: 1024px) 56rem, 100vw" className="object-cover" />
         </div>
 
         <div
@@ -50,11 +48,11 @@ export default function BeforeAfter({
           </span>
         </div>
 
-        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 font-mono text-[11px] tracking-widest text-white">
-          BEFORE
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-sm text-white">
+          Before
         </span>
-        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 font-mono text-[11px] tracking-widest text-white">
-          AFTER
+        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-sm text-white">
+          After
         </span>
 
         <input

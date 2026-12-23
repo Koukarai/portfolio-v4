@@ -6,7 +6,7 @@ import Clock from "@/components/Clock";
 import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
 import ThemeToggle from "@/components/ThemeToggle";
-import { navLinks, site } from "@/data/content";
+import { navLinks } from "@/data/content";
 
 export default function Nav() {
   const pathname = usePathname();
@@ -25,7 +25,7 @@ export default function Nav() {
               key={link.href}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`font-mono text-xs tracking-widest transition-colors hover:text-accent ${
+              className={`font-mono text-xs transition-colors hover:text-accent ${
                 active ? "text-accent" : "text-muted"
               }`}
             >
@@ -40,16 +40,6 @@ export default function Nav() {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="hidden items-center gap-2 rounded-full border border-border px-3 py-1.5 sm:flex">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-          </span>
-          <span className="font-mono text-xs tracking-widest">
-            {site.status}
-          </span>
-        </div>
-
         <div className="hidden sm:block">
           <ThemeToggle />
         </div>

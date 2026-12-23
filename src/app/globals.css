@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* The work page's reel needs room and permission to move. Without both, the
+   projects are a plain list. */
+@custom-variant reel {
+  @media (min-width: 60rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
 :root,
 .dark {
   --background: #0a0a0a;
@@ -12,9 +20,6 @@
   --danger: #ef4444;
   /* Image placeholders and quiet fills: the same 5% tint, flipped per theme. */
   --surface: rgb(242 242 240 / 0.05);
-  --bubble: #161617;
-  --bubble-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 8px 24px -12px rgb(0 0 0 / 0.8);
 }
 
 .light {
@@ -26,9 +31,6 @@
   /* red-500 is only 3.36:1 here, which fails AA. red-700 gives 5.77:1. */
   --danger: #b91c1c;
   --surface: rgb(10 10 10 / 0.05);
-  --bubble: #ffffff;
-  --bubble-shadow: 0 1px 2px rgb(0 0 0 / 0.04),
-    0 8px 24px -12px rgb(0 0 0 / 0.18);
 }
 
 @theme inline {
@@ -54,8 +56,7 @@
     border-color: var(--border);
   }
 
-  /* One focus ring for every control, keyboard only. Components that need
-     a different offset (the client bubbles) set their own. */
+  /* One focus ring for every control, keyboard only. */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
@@ -83,6 +84,33 @@
   }
 }
 
+/* Page titles, and the section headings under them. */
+@utility display-1 {
+  font-size: clamp(2.75rem, 8vw, 6rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+@utility display-2 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* The one filled pill per screen. Black clears AA on the accent in both themes. */
+@utility pill-solid {
+  min-height: 2.75rem;
+  border-color: var(--accent) !important;
+  background: var(--accent);
+  color: #000 !important;
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
 /* The site's pill button. Presses in slightly, like a physical key. */
 @utility pill {
   display: inline-flex;
@@ -94,7 +122,6 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1rem;
-  letter-spacing: 0.1em;
   transition: color 0.2s, border-color 0.2s, scale 0.2s var(--ease-out-expo);
 
   &:hover {
@@ -119,19 +146,6 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee-slow {
-  animation: marquee 45s linear infinite;
-}
-
 /*
  * Honour the OS-level "reduce motion" setting. This covers CSS only; the
  * Framer Motion animations are handled by MotionConfig in MotionProvider.
@@ -139,12 +153,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  /* Perpetual motion is the worst offender, so park it at its start rather
-     than letting the blanket rule below snap it to its end frame. */
-  .animate-marquee-slow {
-    animation: none;
   }
 
   *,
@@ -168,4 +176,58 @@ body {
 
 .light [data-logo="white"] {
   display: none;
+}
+
+/* Services page: the clutter drifts, and the FAQ dial turns. */
+@keyframes drift {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+.clutter {
+  animation: drift 6s ease-in-out infinite;
+}
+
+.faq-ticks {
+  background: repeating-conic-gradient(var(--accent) 0 1.5deg, transparent 1.5deg 5deg);
+  mask: radial-gradient(closest-side, transparent 66%, #000 67%);
+  transition: rotate 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq:has(details:nth-of-type(2)[open]) .faq-ticks { rotate: 40deg; }
+.faq:has(details:nth-of-type(3)[open]) .faq-ticks { rotate: 80deg; }
+.faq:has(details:nth-of-type(4)[open]) .faq-ticks { rotate: 120deg; }
+.faq:has(details:nth-of-type(5)[open]) .faq-ticks { rotate: 160deg; }
+.faq:has(details:nth-of-type(6)[open]) .faq-ticks { rotate: 200deg; }
+
+/* The work reel's summary, swapped as each project reaches the middle. */
+@keyframes reel-copy {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+.reel-copy {
+  animation: reel-copy 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A case study's screen starts lying back and rises flat as you scroll. Browsers
+   without scroll timelines, and reduced motion, just get it flat. */
+@keyframes study-rise {
+  from {
+    transform: rotateX(32deg) scale(0.84);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .study-rise {
+      transform-origin: 50% 0;
+      animation: study-rise linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
 }

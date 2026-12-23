@@ -9,7 +9,7 @@ const SIZES = "(min-width: 768px) 25vw, 50vw";
  * can be dropped straight in. Percentage radii and offsets keep the bezel and
  * the island proportional as the grid column resizes.
  */
-function PhoneFrame({
+export function PhoneFrame({
   image,
   aspect,
 }: {
@@ -40,44 +40,48 @@ function PhoneFrame({
 
 export default function Gallery({
   images,
-  aspect = "aspect-video",
+  aspect = "aspect-[2/1]",
   frame,
 }: {
   images: GalleryImage[];
   aspect?: string;
   frame?: "phone";
 }) {
+  const phones = frame === "phone";
+
   return (
-    <div className="mt-16">
-      <span className="font-mono text-xs tracking-widest text-muted">
-        GALLERY
-      </span>
-      <div
-        className={`mt-6 grid grid-cols-2 gap-4 ${
-          images.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"
-        }`}
-      >
-        {images.map((image, i) => (
-          <Reveal key={image.src} delay={i * 0.05}>
-            {frame === "phone" ? (
-              <PhoneFrame image={image} aspect={aspect} />
-            ) : (
-              <div
-                className={`relative ${aspect} overflow-hidden rounded-2xl bg-surface`}
-              >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  unoptimized
-                  sizes={SIZES}
-                  className="object-cover"
-                />
-              </div>
-            )}
+    <div
+      className={`grid gap-x-6 gap-y-10 ${phones ? "grid-cols-2 md:grid-cols-4" : "md:grid-cols-2"}`}
+    >
+      {images.map((image, i) => {
+        // An odd one out leads at full width; the rest pair up.
+        const wide = !phones && images.length % 2 === 1 && i === 0;
+        return (
+          <Reveal key={image.src} className={wide ? "md:col-span-2" : undefined}>
+            <figure>
+              {phones ? (
+                <PhoneFrame image={image} aspect={aspect} />
+              ) : (
+                <div
+                  className={`relative ${aspect} overflow-hidden rounded-2xl bg-surface`}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    sizes={wide ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
+                    className="object-cover object-top"
+                  />
+                </div>
+              )}
+              {/* The alt text already says this to a screen reader. */}
+              <figcaption aria-hidden className="mt-3 text-sm text-muted">
+                {image.alt}
+              </figcaption>
+            </figure>
           </Reveal>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }

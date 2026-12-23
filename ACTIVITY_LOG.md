@@ -5,6 +5,278 @@ was verified, and what's left.
 
 ---
 
+## 2026-12-23 — Nav fix on Services, and why the local form failed
+
+Both reported by Terrence.
+
+- **Nav links dead on Services (desktop).** The new opening scene runs up behind
+  the nav and was catching its clicks. Fixed, and links clicked for real after
+  scrolling at three window sizes. The nav was then checked on six pages, at
+  desktop and phone sizes, before and after scrolling: nothing covers it.
+- **"Something went wrong on our end" from the form.** This computer had no
+  `RESEND_API_KEY`, so the local site couldn't send. The key is set on Vercel for
+  production and previews. Added an empty `.env.local` (never committed) for
+  Terrence to paste a key into. Real sending is still untested.
+
+---
+
+## 2026-12-23 — Contact page redesigned
+
+A first version, where the form wrote itself into a paper letter, was built and
+rejected by Terrence the same day. What replaced it:
+
+- **One question at a time, filling the window.** "Tell me what you're building."
+  is the first question and the answers are large words. Picking one flies
+  forward into the next: budget, timing, name and email, then the project.
+- **A bar along the bottom** shows the answers so far; each one goes back to its
+  question.
+- **Errors** show under the field, and clear once it's fixed.
+- After sending, the whole screen says "Brief sent."
+
+The options and the code that sends the email are unchanged. Timing was optional
+and is now always asked, with "Not sure yet" as an answer. New question wording:
+"What's the budget?", "When do you need it?", "Who do I reply to?", "What should
+it do?". Tested with sending faked: each error, a failed send (nothing typed is
+lost), going back to change an answer, and a successful send. No real brief was
+sent. Not committed or deployed.
+
+---
+
+## 2026-12-23 — Services page redesigned
+
+- **Opening:** "The whole thing, not just the screens." is now shown, not only
+  said. The Box 55 site faces you, then tips over and comes apart into four
+  layers as you scroll: design, build, database, going live. The four one-line
+  descriptions are new copy. The database and accounts layers are illustrations
+  and show no invented records.
+- **Services:** one full-window panel each, sliding over the one before, with
+  the projects that prove it shown large. AZAP now shows its app screens instead
+  of its logo. Links from the homepage list still land on the right service.
+- **How it works:** the four steps climb like stairs to launch.
+- The "Running it by hand gets messy" section and the FAQ are unchanged.
+
+Phones, short windows and reduced motion get ordinary sections, with the layers
+already apart. Checked at 1440x900, 1024x620, 1920x1080 and 375x812, both
+themes, keyboard focus and reduced motion. Not committed or deployed.
+
+---
+
+## 2026-12-23 — About page redesigned as a sideways timeline
+
+The headline is "I came into tech sideways.", so scrolling now moves the page
+sideways along a line from 2015 to 2026: degree, first job, the database job and
+the turn towards building, then client work and AZAP with their screens, ending
+on "Slowly, on purpose." and the resume. The story, jobs and degree were merged
+into one dated list in the content file; Terrence's wording is unchanged. Phones,
+short windows and reduced motion get the same content as a normal page. Checked
+at 1440x900, 1024x620, 1920x1080 and 375x812, both themes, and keyboard focus.
+Not committed or deployed.
+
+---
+
+## 2026-12-23 — Case study pages redesigned
+
+- **Opening:** the project's name very large, with its screen lying tilted below
+  it and rising flat to full width as you scroll.
+- **Story:** on wide screens the screenshots stay pinned on the left and change
+  as each chapter is reached. Each screenshot is now matched to a chapter in the
+  content file (`chapter`); any left unmatched go in a gallery after the story.
+- **Results** as large lines, client quotes at headline size, and the next
+  project waiting at the foot in the same tilted pose.
+- Phones get the screenshots inline under each chapter heading. Reduced motion,
+  and browsers without scroll animations, get the opening screen flat.
+
+Checked: no sideways scroll on any of the seven at 1440 and 375 wide, and on six
+at 1024 (not Seven Lugard). Looked at Box 55, AZAP and Seven Lugard closely, and
+the light theme on Seven Lugard. Build and lint pass. Not committed or deployed.
+
+---
+
+## 2026-12-23 — Room to grow on the Work page
+
+The first eight projects go in the reel; any after that appear in a "More work."
+list below it with name, summary and year. This replaces the second page, so the
+paging code and its test were removed. With seven projects the list doesn't show
+yet; it was checked on desktop and phone by temporarily shortening the reel to
+four. To choose what's featured, reorder the projects in the content file. Not
+committed or deployed.
+
+---
+
+## 2026-12-23 — Work page redesigned again as a scrolling reel
+
+Terrence wasn't happy with the brand-coloured panels, so they are gone. The page
+is now one screen with a curved reel that turns as you scroll: one project in the
+centre, its name rolling over in large type below, a summary beside it and a row
+of names to jump between projects. Each project holds still before the next one
+moves in. Phones, short windows and visitors who ask for reduced motion get a
+plain list with large screenshots. Checked in dark and light, at desktop sizes
+down to 960x600 and at 375x812, plus keyboard use. Not committed or deployed.
+
+---
+
+## 2026-12-23 — Work page redesigned as brand-coloured panels
+
+Replaces the screenshot grid from earlier today. Each project has a full-width
+panel in its client's own colour, sampled from their logo (JO Properties' pink is
+darkened so white text reads; AZAP's brand is black and white, so it is grey).
+On wide screens the name, summary and status stay pinned while up to three
+screens scroll past. The page opens with every project name as a jump link that
+takes on that client's colour on hover. Text contrast is 5.8:1 or better on every
+panel. Checked at 1440x900 and 375x812 dark, 820x1100 light: no sideways scroll,
+broken images or console errors. Build and tests pass. Not committed or deployed.
+
+---
+
+## 2026-12-23 — Every inner page rebuilt to match the new homepage
+
+- **Shared style:** one page-title size, one section-heading size and one filled
+  button, used everywhere. The small grey labels above headings are gone.
+- **Work:** "What I've built." with large screenshots instead of thumbnails.
+- **Case studies:** facts and live link beside the summary, larger captioned
+  screenshots, chapters with the heading beside the text, and the next project
+  at the foot. The link to the previous project was replaced by "All the work".
+- **About:** opens with "I came into tech sideways." (from the existing story),
+  larger portrait, work history and education in one list.
+- **Services:** bigger service sections with screenshots of matching projects.
+- **Contact:** heading and contact details beside the form.
+- **404:** uses the mascot from the homepage.
+- **Privacy:** corrected. It did not mention that the form also sends the
+  project type, budget and timeline.
+- **Search:** page address tags on every page, person details for search
+  engines, a new home title ("Full-stack developer in Enugu") and share image
+  (it still said "Open to work").
+
+Checked: build, lint and tests pass; no sideways scroll or broken images at
+1440x900 and 375x812 on nine pages; light theme on five; empty brief shows its
+error. No real brief was sent.
+
+Left: client sign-off on review wording, the full SEO process, Safari and a real
+phone. Small green text on the light theme is about 3.1:1 contrast, under the
+4.5:1 target. Not committed or deployed.
+
+---
+
+## 2026-12-23 — Problem section and FAQ on the Services page
+
+Based on two reference images Terrence shared. Added "Running it by hand gets
+messy." (drifting tiles for chats, notebook, missed calls and so on; the badges
+are illustration, no statistics claimed) and an FAQ of six questions with a half
+dial that turns to the open one. Answers restate the brief form and process
+steps. The cost answer states no figure, at Terrence's request. Build passes; checked at 1280x800 and 375x812. Not committed or
+deployed.
+
+---
+
+## 2026-12-23 — "What I build" given a light design
+
+Larger "What I build." heading to match the reviews section, one line under or
+beside each service, and on wide screens a hover effect: the name slides and
+turns green and a screenshot from a matching project appears. Build passes;
+checked at 1440x900 and 375x812. Not committed or deployed.
+
+---
+
+## 2026-12-23 — "Open to work" badge removed
+
+The pulsing badge is gone from the header. The image shown when the site is
+shared as a link still says "Open to work". Not committed or deployed.
+
+---
+
+## 2026-12-23 — Sentence case across the whole site
+
+Menu, headings, buttons, form labels, project and service names and tool tags
+now use sentence case in place of all capitals, and the wide letter spacing on
+small labels is gone. Names and acronyms (AZAP, JO Properties, PHP, SEO, CEO)
+keep their capitals. Type check, lint, tests and production build pass; page
+text checked for leftover capitals on nine pages. Not every page was looked at
+by eye. Not committed or deployed.
+
+---
+
+## 2026-12-23 — Clients section rebuilt
+
+AZAP removed from the clients (Terrence co-founded it). The logo cluster is
+replaced by all eight reviews shown at once, each with the client's logo, name
+and role, in columns on wide screens and stacked on phones. The reviews still
+need each client's approval of the wording before this goes live. Not committed
+or deployed.
+
+---
+
+## 2026-12-23 — "What I build" list and clients section
+
+Added a list of the five services under the hero, each linking to its entry on
+the Services page. Clients section: headed "In their words.", larger logos, and
+a line saying to pick a logo to read the review. Not committed or deployed.
+
+**To do before this goes live:** the rebuild project's notes say the client
+reviews were drafted by Terrence with permission, and each named client still
+has to approve the exact wording. AZAP, which Terrence co-founded, is also
+listed among the clients.
+
+---
+
+## 2026-12-23 — Shorter headline, mascot fits on phones
+
+Terrence did not like the long headline. It is now "I build websites and apps."
+On phones the mascot shrinks into the space under the buttons, so it shows
+whole on the first screen. Checked at 375x667, 375x812, 390x844, 768x1024 and
+1440x900. Not tried on a real phone. Not committed or deployed.
+
+---
+
+## 2026-12-23 — New homepage hero
+
+Headline is now "Websites and apps that take bookings, orders and payments."
+with a line introducing Terrence in Enugu, and two buttons: "Start a project"
+and "See the work". The mascot is larger and sits on the bottom edge of the
+hero. The moving tool strip and the "Scroll" cue are removed, with their two
+components and styles (recoverable from git). The `react-icons` package is now
+unused and still installed.
+
+Type check, lint and production build pass. Checked at 1440x900 in dark and
+light, and at 375x812 (the mascot starts below the buttons and continues past
+the first screen). Safari and a real phone not checked. Not committed or
+deployed.
+
+---
+
+## 2026-12-23 — About section removed from the homepage
+
+The homepage now goes from the opening screen straight to the screen wall. The
+About page and its menu link are unchanged. Removed the unused `AboutTeaser`
+component and its copy (recoverable from git). Not committed or deployed.
+
+---
+
+## 2026-12-23 — Screen wall replaces Featured Work, new headline
+
+The "screen by screen" section now takes Featured Work's place on the homepage,
+headed "Don't take my word for it. Take a look." The three featured cards are
+gone, along with their two unused components (`WorkTeaser`, `ProjectStack`,
+recoverable from git). The homepage now reaches case studies through "See all
+the work". Type check and lint pass; checked at 1440x900. Not committed or
+deployed.
+
+---
+
+## 2026-12-23 — "Seven products, screen by screen" added to the homepage
+
+Copied the section from the separate rebuild (`../terrence-portfolio`) into this
+site, below Featured Work. On a wide screen it pins and all 30 project screens
+fly past as you scroll; on phones, short windows and with reduced motion it is a
+three-column grid. Rebuilt with Framer Motion (already in this project) instead
+of GSAP, using this site's colours and fonts, so no new dependency.
+
+Type check, lint and production build pass. Looked at it in the browser at
+1440x900 and 375x812: all 30 images load, no sideways scrolling, no console
+errors. Light theme, Safari and a real phone not checked. Local only: not
+committed or deployed.
+
+---
+
 ## 2026-12-17 (late) — Clients section: quote first on phones, no jumping
 
 On phones the review now sits above the bubbles. Switching between a short and

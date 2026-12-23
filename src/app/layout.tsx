@@ -20,9 +20,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: "Terrence | Creative Frontend Developer",
+  title: "Terrence | Full-stack developer in Enugu",
   description:
-    "I build websites and apps, including the auth, payments and admin tools behind them.",
+    "I build websites and apps for businesses in Nigeria, including the bookings, payments and dashboards behind them.",
   // og:title, og:description and og:image are filled in automatically. The
   // first two from the fields above, the image from app/opengraph-image.tsx.
   // Only the fields Next cannot infer are set here; declaring `images` would
@@ -48,6 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >

@@ -1,54 +1,43 @@
 import Link from "next/link";
-import ProjectCard from "@/components/ProjectCard";
-import SectionHeading from "@/components/SectionHeading";
-import type { Project } from "@/data/content";
+import WorkReel from "@/components/WorkReel";
+import { projects } from "@/data/content";
 
-const pageLink =
-  "font-mono text-xs tracking-widest transition-colors hover:text-accent";
+/**
+ * How many projects ride in the reel; more than this and it takes too long to
+ * scroll. The first ones in `projects` get the places, so reorder that list to
+ * choose what's featured. The rest go in the list below it.
+ */
+const FEATURED = 8;
 
-export default function Work({
-  projects,
-  page,
-  pageCount,
-}: {
-  projects: Project[];
-  page: number;
-  pageCount: number;
-}) {
-  const href = (n: number) => (n === 1 ? "/work" : `/work?page=${n}`);
+export default function Work() {
+  const rest = projects.slice(FEATURED);
 
   return (
-    <section className="px-6 py-24 sm:px-10 lg:px-16 xl:px-24">
-      <SectionHeading title="SELECTED WORK" />
-      <div>
-        {projects.map((project) => (
-          <ProjectCard key={project.index} project={project} />
-        ))}
-      </div>
+    <section>
+      <WorkReel projects={projects.slice(0, FEATURED)} />
 
-      {pageCount > 1 && (
-        <nav
-          aria-label="Pages"
-          className="mt-12 flex items-center justify-between gap-6"
-        >
-          {page > 1 ? (
-            <Link href={href(page - 1)} className={pageLink}>
-              PREVIOUS
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="font-mono text-xs tracking-widest text-muted">
-            PAGE {page} OF {pageCount}
-          </span>
-          {page < pageCount ? (
-            <Link href={href(page + 1)} className={pageLink}>
-              NEXT
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
+      {rest.length > 0 && (
+        <div className="px-6 pt-32 sm:px-10 lg:px-16 xl:px-24">
+          <h2 className="display-2">More work.</h2>
+          <ul className="mt-12">
+            {rest.map((project) => (
+              <li key={project.slug} className="border-t border-border last:border-b">
+                <Link
+                  href={`/work/${project.slug}`}
+                  className="group grid gap-x-8 gap-y-2 py-6 lg:grid-cols-[1fr_1.4fr_4rem] lg:items-baseline"
+                >
+                  <h3 className="text-2xl font-medium tracking-tight transition-colors group-hover:text-accent sm:text-3xl">
+                    {project.title}
+                  </h3>
+                  <p className="leading-relaxed text-muted">
+                    {project.description}
+                  </p>
+                  <span className="text-muted lg:text-right">{project.year}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

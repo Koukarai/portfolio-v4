@@ -1,7 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { budgetOptions, projectTypes, timelineOptions } from "@/data/content";
+import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { budgetOptions, projectTypes, site, timelineOptions } from "@/data/content";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -10,194 +19,412 @@ const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_MESSAGE_LENGTH = 5000;
 
-type Status = "idle" | "submitting" | "sent" | "error";
-/** Which field the current error belongs to, if any. Server errors have none. */
-type ErrorField = "type" | "budget" | "name" | "email" | "message" | null;
-
 const ERROR_ID = "contact-form-error";
 
-export default function ContactForm() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [projectType, setProjectType] = useState("");
-  const [budget, setBudget] = useState("");
-  const [timeline, setTimeline] = useState("");
+const EMPTY = {
+  projectType: "",
+  budget: "",
+  timeline: "",
+  name: "",
+  email: "",
+  message: "",
   // Honeypot. Real users never see this, so a filled value means a bot.
-  const [website, setWebsite] = useState("");
+  website: "",
+};
+
+type Brief = typeof EMPTY;
+type Status = "idle" | "submitting" | "error";
+/** Server errors belong to no field. */
+type ErrorField = "name" | "email" | "message" | null;
+
+/** Position of each question, then the screen after sending. */
+const YOU = 3;
+const DETAILS = 4;
+const SENT = 5;
+
+const big =
+  "text-[clamp(2.75rem,12vw,5rem)] font-medium leading-[0.94] tracking-[-0.05em] outline-none lg:text-[min(5.9vw,14dvh)]";
+const input =
+  "w-full border-b border-border bg-transparent py-3 text-[clamp(1.5rem,3vw,2.75rem)] tracking-[-0.02em] outline-none transition-colors placeholder:text-muted focus:border-accent aria-invalid:border-danger";
+const link =
+  "w-fit underline decoration-border underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
+
+/** Forward flies through the question into the next; back does the reverse. */
+const flight = {
+  enter: (direction: number) => ({ z: direction * -900, opacity: 0 }),
+  here: {
+    z: 0,
+    opacity: 1,
+    transition: { duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] as const },
+  },
+  leave: (direction: number) => ({
+    z: direction * 500,
+    opacity: 0,
+    transition: { duration: 0.28, ease: [0.5, 0, 0.9, 0.5] as const },
+  }),
+};
+
+/**
+ * One question. The screen changes without a page load, so each new one takes
+ * focus: its first field if it has one, otherwise its heading.
+ */
+function Question({
+  title,
+  aside,
+  first,
+  children,
+}: {
+  title: ReactNode;
+  aside?: ReactNode;
+  /** The page's opening question, which mustn't take focus on arrival. */
+  first: boolean;
+  children?: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const skipFocus = useRef(first);
+
+  useEffect(() => {
+    if (skipFocus.current) return;
+    const target =
+      ref.current?.querySelector<HTMLElement>("[data-first]") ??
+      ref.current?.querySelector<HTMLElement>("h1");
+    target?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="grid h-full content-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-[5vw]"
+    >
+      <div>
+        <h1 tabIndex={-1} className={big}>
+          {title}
+        </h1>
+        {aside}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/** Answers as large words. Picking one moves on, so they're buttons. */
+function Answers({
+  options,
+  value,
+  onPick,
+}: {
+  options: readonly string[];
+  value: string;
+  onPick: (value: string) => void;
+}) {
+  return (
+    <ul className="group/answers">
+      {options.map((option) => (
+        <li key={option}>
+          <button
+            type="button"
+            aria-pressed={value === option}
+            // The second click of a double click would answer the next question.
+            onClick={(e) => e.detail < 2 && onPick(option)}
+            className={`w-full cursor-pointer py-[0.18em] text-left text-[clamp(1.75rem,7.6vw,3rem)] font-medium leading-[1.12] tracking-[-0.035em] transition-[color,translate] duration-300 ease-out-expo hover:translate-x-4 hover:text-accent! lg:text-[min(3.9vw,8.4dvh)] ${
+              value === option ? "text-accent" : "group-hover/answers:text-muted"
+            }`}
+          >
+            {option}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function ContactForm() {
+  const [brief, setBrief] = useState<Brief>(EMPTY);
+  const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState(1);
+  /** False until the visitor has moved, so arriving doesn't steal focus. */
+  const [moved, setMoved] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<ErrorField>(null);
-  const [status, setStatus] = useState<Status>("idle");
 
-  /** Marks the offending input so screen readers hear which one to fix. */
-  function fieldProps(field: Exclude<ErrorField, null>) {
-    const invalid = status === "error" && errorField === field;
+  const emailOk = EMAIL_PATTERN.test(brief.email.trim());
+  const steps = [
+    { label: "Project", answer: brief.projectType, done: !!brief.projectType },
+    { label: "Budget", answer: brief.budget, done: !!brief.budget },
+    { label: "Timing", answer: brief.timeline, done: !!brief.timeline },
+    { label: "You", answer: brief.name.trim(), done: !!brief.name.trim() && emailOk },
+    { label: "Details", answer: "", done: !!brief.message.trim() },
+  ];
+
+  function go(to: number) {
+    setDirection(to < step ? -1 : 1);
+    setMoved(true);
+    setStep(to);
+    setStatus("idle");
+  }
+
+  function pick(field: "projectType" | "budget" | "timeline") {
+    return (value: string) => {
+      setBrief((b) => ({ ...b, [field]: value }));
+      go(step + 1);
+    };
+  }
+
+  function fail(text: string, field: ErrorField = null) {
+    setError(text);
+    setErrorField(field);
+    setStatus("error");
+    if (field) document.getElementById(field)?.focus();
+  }
+
+  /** What every typed field needs: its value, and its error if it has one. */
+  function field(name: "name" | "email" | "message") {
+    const invalid = status === "error" && errorField === name;
     return {
+      id: name,
+      name,
+      value: brief[name],
+      onChange: (e: { target: { value: string } }) => {
+        const { value } = e.target;
+        setBrief((b) => ({ ...b, [name]: value }));
+        if (invalid) setStatus("idle");
+      },
       "aria-invalid": invalid || undefined,
       "aria-describedby": invalid ? ERROR_ID : undefined,
     };
   }
 
-  function fail(messageText: string, field: ErrorField = null) {
-    setError(messageText);
-    setErrorField(field);
-    setStatus("error");
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (status === "submitting") return;
 
-    if (!projectType) {
-      fail("Pick the kind of project.", "type");
-      return;
+    if (step === YOU) {
+      if (!brief.name.trim()) return fail("Please add your name.", "name");
+      if (!emailOk) return fail("Please enter a valid email address.", "email");
+      return go(DETAILS);
     }
-    if (!budget) {
-      fail("Pick a budget, or \u201cNot sure yet\u201d.", "budget");
-      return;
-    }
+    if (step !== DETAILS) return;
+    if (!brief.message.trim()) return fail("Please say a little about it.", "message");
 
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      const firstEmpty: ErrorField = !name.trim()
-        ? "name"
-        : !email.trim()
-          ? "email"
-          : "message";
-      fail("Please fill in every field.", firstEmpty);
-      return;
-    }
-
-    if (!EMAIL_PATTERN.test(email.trim())) {
-      fail("Please enter a valid email address.", "email");
-      return;
-    }
-
-    setError("");
-    setErrorField(null);
     setStatus("submitting");
-
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-          projectType,
-          budget,
-          timeline,
-          website,
+          ...brief,
+          name: brief.name.trim(),
+          email: brief.email.trim(),
+          message: brief.message.trim(),
         }),
       });
-
       const data = await res.json();
+      if (!res.ok) return fail(data.error || "Something went wrong. Please try again.");
 
-      if (!res.ok) {
-        fail(data.error || "Something went wrong. Please try again.");
-        return;
-      }
-
-      setStatus("sent");
-      setName("");
-      setEmail("");
-      setMessage("");
-      setProjectType("");
-      setBudget("");
-      setTimeline("");
-      setWebsite("");
+      setBrief(EMPTY);
+      go(SENT);
     } catch {
       fail("Something went wrong. Please try again.");
     }
   }
 
+  /** Enter makes a new line in the message, so sending from the keys is ⌘/Ctrl. */
+  function sendOnEnter(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit();
+  }
+
+  // Always in the DOM so a screen reader announces the change.
+  const notice = (
+    <div aria-live="polite" aria-atomic="true" className="mb-6 mt-3 min-h-7 text-lg">
+      {status === "error" && (
+        <p id={ERROR_ID} className="text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+
+  const questions = [
+    {
+      title: (
+        <>
+          {site.contactLead}
+          <br />
+          <span className="text-accent">{site.contactHighlight}</span>
+        </>
+      ),
+      aside: (
+        <div className="mt-8 flex max-w-md flex-col gap-2 text-lg leading-relaxed text-foreground/80">
+          <p className="mb-2">{site.contactBody}</p>
+          <a href={`mailto:${site.email}`} className={link}>
+            {site.email}
+          </a>
+          <a href={`tel:${site.phone}`} className={link}>
+            {site.phone}
+          </a>
+        </div>
+      ),
+      body: (
+        <Answers options={projectTypes} value={brief.projectType} onPick={pick("projectType")} />
+      ),
+    },
+    {
+      title: "What's the budget?",
+      body: <Answers options={budgetOptions} value={brief.budget} onPick={pick("budget")} />,
+    },
+    {
+      title: "When do you need it?",
+      body: <Answers options={timelineOptions} value={brief.timeline} onPick={pick("timeline")} />,
+    },
+    {
+      title: "Who do I reply to?",
+      body: (
+        <div>
+          <div className="mb-10">
+            <label htmlFor="name" className="text-lg text-muted">
+              Name
+            </label>
+            <input
+              {...field("name")}
+              data-first
+              autoComplete="name"
+              maxLength={MAX_NAME_LENGTH}
+              placeholder="Your name"
+              className={input}
+            />
+          </div>
+          <div>
+            <label htmlFor="email" className="text-lg text-muted">
+              Email
+            </label>
+            <input
+              {...field("email")}
+              type="email"
+              autoComplete="email"
+              maxLength={MAX_EMAIL_LENGTH}
+              placeholder="you@example.com"
+              className={input}
+            />
+          </div>
+          {notice}
+          <button type="submit" className="pill pill-solid w-fit">
+            Next
+          </button>
+        </div>
+      ),
+    },
+    {
+      title: "What should it do?",
+      body: (
+        <div>
+          <div>
+            <label htmlFor="message" className="text-lg text-muted">
+              About the project
+            </label>
+            <textarea
+              {...field("message")}
+              data-first
+              onKeyDown={sendOnEnter}
+              rows={3}
+              maxLength={MAX_MESSAGE_LENGTH}
+              placeholder="Who it's for, and anything you've already got"
+              className={`${input} field-sizing-content max-h-[42dvh] min-h-[4.5em] resize-none text-[clamp(1.375rem,2.2vw,2rem)] leading-snug`}
+            />
+          </div>
+          {notice}
+          <button
+            type="submit"
+            disabled={status === "submitting"}
+            className="pill pill-solid w-fit disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {status === "submitting" ? "Sending…" : "Send the brief"}
+          </button>
+        </div>
+      ),
+    },
+    {
+      title: <span className="text-accent">Brief sent.</span>,
+      body: (
+        <div className="flex flex-col items-start gap-8">
+          <p className="text-[clamp(1.5rem,3vw,2.75rem)] leading-snug tracking-[-0.02em]">
+            I&apos;ll get back to you soon.
+          </p>
+          <Link href="/work" className="pill">
+            See the work
+          </Link>
+        </div>
+      ),
+    },
+  ];
+  const question = questions[step]!;
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-12 flex max-w-xl flex-col gap-8">
-      <Choices
-        legend="WHAT DO YOU NEED?"
-        name="projectType"
-        options={projectTypes}
-        value={projectType}
-        onChange={setProjectType}
-        invalid={status === "error" && errorField === "type"}
-      />
-      <Choices
-        legend="BUDGET"
-        name="budget"
-        options={budgetOptions}
-        value={budget}
-        onChange={setBudget}
-        invalid={status === "error" && errorField === "budget"}
-      />
-      <Choices
-        legend="TIMELINE"
-        optional
-        name="timeline"
-        options={timelineOptions}
-        value={timeline}
-        onChange={setTimeline}
-        invalid={false}
-      />
-
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="name"
-          className="font-mono text-xs tracking-widest text-muted"
-        >
-          NAME
-        </label>
-        <input
-          id="name"
-          name="name"
-          autoComplete="name"
-          {...fieldProps("name")}
-          maxLength={MAX_NAME_LENGTH}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="border-b border-border bg-transparent py-2 text-lg outline-none transition-colors focus:border-accent"
-          placeholder="Your name"
-        />
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex min-h-[calc(100dvh-5rem)] flex-col pb-8 pt-10 lg:pt-0"
+    >
+      <div className="grid flex-1 perspective-[1000px]">
+        <AnimatePresence initial={false} custom={direction}>
+          <motion.div
+            key={step}
+            custom={direction}
+            variants={flight}
+            initial="enter"
+            animate="here"
+            exit="leave"
+            className="min-w-0 [grid-area:1/1]"
+          >
+            <Question title={question.title} aside={question.aside} first={!moved}>
+              {question.body}
+            </Question>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="email"
-          className="font-mono text-xs tracking-widest text-muted"
-        >
-          EMAIL
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          {...fieldProps("email")}
-          maxLength={MAX_EMAIL_LENGTH}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="border-b border-border bg-transparent py-2 text-lg outline-none transition-colors focus:border-accent"
-          placeholder="you@example.com"
-        />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="message"
-          className="font-mono text-xs tracking-widest text-muted"
-        >
-          ABOUT THE PROJECT
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          {...fieldProps("message")}
-          rows={5}
-          maxLength={MAX_MESSAGE_LENGTH}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          className="resize-none border-b border-border bg-transparent py-2 text-lg outline-none transition-colors focus:border-accent"
-          placeholder="Who it's for, what it needs to do, anything you've already got"
-        />
-      </div>
+      {/* The answers so far. Each one goes back to its question. */}
+      {step !== SENT && (
+        <nav aria-label="Your brief" className="pt-10">
+          <ol className="grid grid-cols-5 gap-2 sm:gap-4">
+            {steps.map(({ label, answer, done }, i) => (
+              <li key={label} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => go(i)}
+                  disabled={
+                    i === step || status === "submitting" || !steps.slice(0, i).every((s) => s.done)
+                  }
+                  aria-current={i === step ? "step" : undefined}
+                  className="group block min-h-11 w-full text-left enabled:cursor-pointer"
+                >
+                  <span
+                    aria-hidden
+                    className={`block h-0.5 origin-left transition-colors duration-500 ${
+                      i === step ? "bg-foreground" : done ? "bg-accent" : "bg-border"
+                    }`}
+                  />
+                  <span
+                    className={`mt-3 block truncate text-sm transition-colors group-enabled:group-hover:text-accent sm:text-base ${
+                      i === step || answer ? "text-foreground" : "text-muted"
+                    }`}
+                  >
+                    {answer ? (
+                      <>
+                        <span className="sr-only">{label}: </span>
+                        {answer}
+                      </>
+                    ) : (
+                      label
+                    )}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
 
       {/* Honeypot. Positioned off-screen and hidden from assistive tech, so
           only an automated submitter will ever fill it in. */}
@@ -212,92 +439,13 @@ export default function ContactForm() {
           type="text"
           tabIndex={-1}
           autoComplete="off"
-          value={website}
-          onChange={(e) => setWebsite(e.target.value)}
+          value={brief.website}
+          onChange={(e) => {
+            const { value } = e.target;
+            setBrief((b) => ({ ...b, website: value }));
+          }}
         />
       </div>
-
-      {/* Always in the DOM so a screen reader announces the change. An element
-          that only appears on submit is easily missed. */}
-      <div aria-live="polite" aria-atomic="true" className="min-h-5">
-        {status === "error" && (
-          <p id={ERROR_ID} className="text-sm text-danger">
-            {error}
-          </p>
-        )}
-        {status === "sent" && (
-          <p className="text-sm text-accent">
-            Brief sent. I&apos;ll get back to you soon.
-          </p>
-        )}
-      </div>
-
-      <button
-        type="submit"
-        disabled={status === "submitting"}
-        className="pill mt-2 w-fit disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {status === "submitting" ? "SENDING…" : "SEND THE BRIEF"}
-      </button>
     </form>
-  );
-}
-
-/** A single choice drawn as pills. Real radio inputs, so keyboard and screen
- * readers get the native behaviour; only the circle is hidden. */
-function Choices({
-  legend,
-  name,
-  options,
-  value,
-  onChange,
-  invalid,
-  optional,
-}: {
-  legend: string;
-  optional?: boolean;
-  name: string;
-  options: readonly string[];
-  value: string;
-  onChange: (value: string) => void;
-  invalid: boolean;
-}) {
-  return (
-    <fieldset
-      aria-invalid={invalid || undefined}
-      aria-describedby={invalid ? ERROR_ID : undefined}
-      className="flex flex-col gap-3"
-    >
-      <legend className="mb-3 font-mono text-xs tracking-widest text-muted">
-        {legend}
-        {optional && <span className="opacity-60"> (OPTIONAL)</span>}
-      </legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label
-            key={option}
-            className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
-              value === option
-                ? "border-accent text-accent"
-                : invalid
-                  ? "border-danger text-muted hover:text-foreground"
-                  : "border-border text-muted hover:border-foreground hover:text-foreground"
-            }`}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option}
-              checked={value === option}
-              onChange={() => onChange(option)}
-              // An optional choice can be cleared by picking it again.
-              onClick={() => optional && value === option && onChange("")}
-              className="sr-only"
-            />
-            {option}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

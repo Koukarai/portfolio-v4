@@ -4,10 +4,6 @@ import Clock from "@/components/Clock";
 import Logo from "@/components/Logo";
 import { footer, navLinks, site } from "@/data/content";
 
-function toTitleCase(label: string) {
-  return label.charAt(0) + label.slice(1).toLowerCase();
-}
-
 export default function Footer() {
   return (
     <footer className="mt-24 rounded-t-3xl border-t border-border bg-foreground/[0.03] pt-16">
@@ -18,8 +14,8 @@ export default function Footer() {
         </div>
 
         <div>
-          <span className="font-mono text-xs tracking-widest text-muted">
-            EXPLORE
+          <span className="font-mono text-xs text-muted">
+            Explore
           </span>
           <ul className="mt-4 flex flex-col gap-2">
             <li>
@@ -36,7 +32,7 @@ export default function Footer() {
                   href={link.href}
                   className="text-sm transition-colors hover:text-accent"
                 >
-                  {toTitleCase(link.label)}
+                  {link.label}
                 </Link>
               </li>
             ))}
@@ -44,8 +40,8 @@ export default function Footer() {
         </div>
 
         <div>
-          <span className="font-mono text-xs tracking-widest text-muted">
-            FOLLOW ME
+          <span className="font-mono text-xs text-muted">
+            Follow me
           </span>
           <ul className="mt-4 flex flex-col gap-2">
             {site.socials.map((social) => (
@@ -56,7 +52,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="text-sm transition-colors hover:text-accent"
                 >
-                  {toTitleCase(social.label)}
+                  {social.label}
                 </a>
               </li>
             ))}
@@ -85,13 +81,13 @@ export default function Footer() {
         <BigWordmark text={site.name} />
       </div>
 
-      <div className="flex flex-col items-start justify-between gap-4 border-t border-border px-6 py-6 font-mono text-xs tracking-widest text-muted sm:flex-row sm:items-center sm:px-10 lg:px-16 xl:px-24">
+      <div className="flex flex-col items-start justify-between gap-4 border-t border-border px-6 py-6 font-mono text-xs text-muted sm:flex-row sm:items-center sm:px-10 lg:px-16 xl:px-24">
         <div className="flex items-center gap-4">
           <span>
             {site.name} © {new Date().getFullYear()}
           </span>
           <Link href="/privacy" className="transition-colors hover:text-accent">
-            Privacy Policy
+            Privacy policy
           </Link>
         </div>
         <Clock />

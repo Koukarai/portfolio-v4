@@ -1,27 +1,23 @@
 export const navLinks = [
-  { label: "ABOUT", href: "/about" },
-  { label: "WORK", href: "/work" },
-  { label: "SERVICES", href: "/services" },
-  { label: "CONTACT", href: "/contact" },
+  { label: "About", href: "/about" },
+  { label: "Work", href: "/work" },
+  { label: "Services", href: "/services" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const site = {
   name: "Terrence",
   /** Canonical origin. Used by metadata, the sitemap and robots.txt. */
   url: "https://terrence-builds.vercel.app",
-  status: "OPEN TO WORK",
+  heroHeadline: "I build websites and apps.",
+  heroLine:
+    "I'm Terrence, a full-stack developer in Enugu. I build what your customers see and the dashboard you run it from.",
+  aboutHeadline: "I came into tech sideways.",
   aboutLead:
     "I build websites and apps, usually the whole thing rather than just the layer people see. Motion and interaction are the part I enjoy most.",
-  /**
-   * The homepage teaser, deliberately not `aboutLead`. The hero already used
-   * that line a scroll earlier, so this one leads with the part of the story
-   * that earns the click instead of repeating the pitch.
-   */
-  aboutTeaser:
-    "I came up through databases rather than design. It was years before I built anything with a screen on it, and I still start from the data and work up.",
   /** Homepage teaser. Its job is to earn the click through to /contact. */
-  ctaLead: "GOT A PROJECT",
-  ctaHighlight: "IN MIND?",
+  ctaLead: "Got a project",
+  ctaHighlight: "in mind?",
   ctaBody:
     "I'm taking on new projects. Tell me what you're building and we'll see if it's a fit.",
   /**
@@ -29,19 +25,19 @@ export const site = {
    * arriving here means the decision is already made, so this says what happens
    * next rather than repeating the pitch the visitor just read.
    */
-  contactLead: "TELL ME WHAT",
-  contactHighlight: "YOU'RE BUILDING",
+  contactLead: "Tell me what",
+  contactHighlight: "you're building.",
   contactBody:
-    "Fill this in and it lands in my inbox. If you'd rather email or call, both are under the form.",
+    "Fill this in and it lands in my inbox. If you'd rather email or call, that works too.",
   email: "terryokeke@gmail.com",
   phone: "+2348083080650",
   socials: [
-    { label: "GITHUB", href: "https://github.com/Koukarai" },
+    { label: "GitHub", href: "https://github.com/Koukarai" },
     {
-      label: "LINKEDIN",
+      label: "LinkedIn",
       href: "https://www.linkedin.com/in/maduabuchi-okeke-413002174/",
     },
-    { label: "INSTAGRAM", href: "https://www.instagram.com/terrenceokeke" },
+    { label: "Instagram", href: "https://www.instagram.com/terrenceokeke" },
   ],
 };
 
@@ -87,42 +83,62 @@ export const footer = {
   ],
 };
 
+/** One stop on the /about timeline. */
+export type Stop = {
+  /** Left out when it's the same as the stop before. */
+  year?: string;
+  title: string;
+  where: string;
+  when: string;
+  body?: string;
+  /** The turning point after this stop, set larger. */
+  turn?: string;
+  /** Slugs of projects to show screens from. */
+  projects?: string[];
+};
+
 export const about = {
   headshot: "/images/headshot.webp",
-  story: [
-    "I came into tech sideways. My first job was designing marketing material and managing property listings for a real estate group. After that I spent years as a database administrator at a hearing clinic, mostly writing queries and keeping patient records locked down, plus the internal dashboards the staff ran the place on.",
-    "At some point I got tired of only owning the data layer. I wanted to build the thing sitting on top of it too, so I taught myself frontend and kept going until I could ship a whole product on my own. Interface, auth, payments, the admin screens nobody sees.",
-    "Twice now I've finished building something and then gone back through it looking for ways in. On AZAP I found a policy that let any user make themselves an admin by editing their own profile. Four days later I did the same on Box 55, which was already live and taking real payments, and found a booking endpoint that trusted whatever price the browser sent it. Nobody had reported either one. I went looking because nobody else was going to, and because the alternative is hearing about it from a customer.",
-  ],
+  /** The story in date order. /about travels along it sideways. */
+  timeline: [
+    {
+      year: "2015",
+      title: "B.Sc. Computer Science",
+      where: "Bells University of Technology, Ogun State, Nigeria",
+      when: "Sep 2015 to Jun 2021",
+    },
+    {
+      year: "2018",
+      title: "Property Management Intern",
+      where: "COPEN Group",
+      when: "Jul 2018 to Jul 2021",
+      body: "My first job was designing marketing material and managing property listings for a real estate group.",
+    },
+    {
+      year: "2023",
+      title: "Database Administrator",
+      where: "International Hearing Center Nigeria",
+      when: "Feb 2023 to now",
+      body: "After that I spent years as a database administrator at a hearing clinic, mostly writing queries and keeping patient records locked down, plus the internal dashboards the staff ran the place on.",
+      turn: "At some point I got tired of only owning the data layer. I wanted to build the thing sitting on top of it too, so I taught myself frontend and kept going until I could ship a whole product on my own. Interface, auth, payments, the admin screens nobody sees.",
+    },
+    {
+      year: "2026",
+      title: "Independent Developer",
+      where: "Box 55, Highend Escapes",
+      when: "Feb 2026 to now",
+      projects: ["box55", "highend-escapes"],
+    },
+    {
+      title: "Co-founder and CTO",
+      where: "AZAP",
+      when: "Apr 2026 to now",
+      body: "Twice now I've finished building something and then gone back through it looking for ways in. On AZAP I found a policy that let any user make themselves an admin by editing their own profile. Four days later I did the same on Box 55, which was already live and taking real payments, and found a booking endpoint that trusted whatever price the browser sent it. Nobody had reported either one. I went looking because nobody else was going to, and because the alternative is hearing about it from a customer.",
+      projects: ["azap"],
+    },
+  ] as Stop[],
   workingStyle:
     "On everything I've shipped so far I've been the only engineer, and I work slowly on purpose. I'd rather spend an extra week on auth and the edge cases than hand something over that demos well and then breaks the first time two people use it at once.",
-  experience: [
-    {
-      role: "Co-founder and CTO",
-      org: "AZAP",
-      period: "APR 2026 — PRESENT",
-    },
-    {
-      role: "Independent Developer",
-      org: "Box 55, Highend Escapes",
-      period: "FEB 2026 — PRESENT",
-    },
-    {
-      role: "Database Administrator",
-      org: "International Hearing Center Nigeria",
-      period: "FEB 2023 — PRESENT",
-    },
-    {
-      role: "Property Management Intern",
-      org: "COPEN Group",
-      period: "JUL 2018 — JUL 2021",
-    },
-  ],
-  education: {
-    degree: "B.Sc. Computer Science",
-    school: "Bells University of Technology, Ogun State, Nigeria",
-    period: "SEP 2015 — JUN 2021",
-  },
   resumeUrl: "/resume.pdf",
 };
 
@@ -153,10 +169,18 @@ export type Study = {
   sections?: StudySection[];
 };
 
+/** Heading given to a study's `problem`, which always opens the story. */
+export const STUDY_START = "Where it started";
+
 export type GalleryImage = {
   src: string;
   /** What the screen actually shows. Don't repeat the project title here. */
   alt: string;
+  /**
+   * The chapter of the write-up this screen sits beside, by its heading.
+   * STUDY_START is the opening one. Left out, it goes in a gallery at the end.
+   */
+  chapter?: string;
 };
 
 export type Project = {
@@ -185,9 +209,9 @@ export const projects: Project[] = [
   {
     slug: "box55",
     index: "01",
-    category: "FULL STACK DEVELOPMENT",
+    category: "Full stack development",
     year: "2026",
-    title: "BOX 55",
+    title: "Box 55",
     description:
       "A booking site for a shortlet operator in Enugu. Guests see live availability and book instantly, and staff run everything else from the dashboard behind it.",
     image: "/images/case-studies/box55-hero.webp",
@@ -196,18 +220,21 @@ export const projects: Project[] = [
       {
         src: "/images/case-studies/box55-dashboard.webp",
         alt: "The staff dashboard",
+        chapter: "Where it stands",
       },
       {
         src: "/images/case-studies/box55-active-listings.webp",
         alt: "Active listings in the dashboard",
+        chapter: "Taking the money seriously",
       },
       {
         src: "/images/case-studies/box55-reservation.webp",
         alt: "A single reservation in the ledger",
+        chapter: "Small things that turned out to matter",
       },
     ],
     liveUrl: "https://box55enugu.com/",
-    tools: ["ASTRO", "REACT", "TAILWIND CSS", "SUPABASE", "PAYSTACK", "VERCEL"],
+    tools: ["Astro", "React", "Tailwind CSS", "Supabase", "Paystack", "Vercel"],
     caseStudy:
       "Box 55 operates serviced apartments in Enugu. I designed and built the whole platform: a public site where guests see live availability and book a stay instantly, and a dashboard where staff run listings, reservations, guest reviews and their own team accounts. It's live and taking real bookings at box55enugu.com.",
     study: {
@@ -267,7 +294,7 @@ export const projects: Project[] = [
   {
     slug: "azap",
     index: "02",
-    category: "PRODUCT & DEVELOPMENT",
+    category: "Product & development",
     year: "2026",
     title: "AZAP",
     description:
@@ -285,34 +312,42 @@ export const projects: Project[] = [
       {
         src: "/images/case-studies/Azap-screens/Azap-Explore.webp",
         alt: "The customer explore screen, listing nearby providers with ratings and call out fees",
+        chapter: STUDY_START,
       },
       {
         src: "/images/case-studies/Azap-screens/Azap-urgent.webp",
         alt: "Requesting an urgent, same day job",
+        chapter: STUDY_START,
       },
       {
         src: "/images/case-studies/Azap-screens/Azap-schedule.webp",
         alt: "Scheduling a job for a later date",
+        chapter: STUDY_START,
       },
       {
         src: "/images/case-studies/Azap-screens/Azap-provider-home.webp",
         alt: "The provider side of the app, which is a different product to the customer's",
+        chapter: "Three apps, one codebase",
       },
       {
         src: "/images/case-studies/Azap-screens/Azap-jobs.webp",
         alt: "A provider's job feed",
+        chapter: "Three apps, one codebase",
       },
       {
         src: "/images/case-studies/Azap-screens/Azap-Ledger.webp",
         alt: "The provider ledger, showing held escrow, disputed funds and secured pay as separate balances",
+        chapter: "Money between strangers",
       },
       {
         src: "/images/case-studies/Azap-screens/Azap-receipt.webp",
         alt: "A receipt for a completed booking",
+        chapter: "Money between strangers",
       },
       {
         src: "/images/case-studies/Azap-screens/Azap-earnings.webp",
         alt: "A provider's earnings summary",
+        chapter: "Money between strangers",
       },
     ],
     // True ratio of the raw captures. Anything else crops them.
@@ -320,12 +355,12 @@ export const projects: Project[] = [
     galleryFrame: "phone",
     liveUrl: "https://www.getazap.com/",
     tools: [
-      "REACT NATIVE",
-      "EXPO",
-      "TYPESCRIPT",
-      "SUPABASE",
-      "POSTGIS",
-      "PAYSTACK",
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "Supabase",
+      "PostGIS",
+      "Paystack",
     ],
     caseStudy:
       "AZAP is a marketplace for home services, booked on demand. A customer requests a job, a provider nearby accepts it, and the two of them chat and track each other on a map until it's finished. Some jobs are urgent and same day, others are booked ahead. The interesting part isn't the booking screen though. It's that customers, providers and admins are three different products sharing one Expo codebase and one Postgres database, and that money has to move between people who have never met.",
@@ -384,9 +419,9 @@ export const projects: Project[] = [
   {
     slug: "highend-escapes",
     index: "03",
-    category: "DESIGN & DEVELOPMENT",
+    category: "Design & development",
     year: "2026",
-    title: "HIGHEND ESCAPES",
+    title: "Highend Escapes",
     description:
       "The website for a luxury travel company, built so that browsing feels like the thing it sells. Twelve destinations and no backend at all.",
     image: "/images/case-studies/highend-escapes-hero.webp",
@@ -398,18 +433,21 @@ export const projects: Project[] = [
       {
         src: "/images/case-studies/highend-escapes-destination.webp",
         alt: "Browsing the twelve destinations",
+        chapter: "Knowing what not to build",
       },
       {
         src: "/images/case-studies/highend-escapes-destination-pick.webp",
         alt: "A single destination",
+        chapter: "Motion doing the persuading",
       },
       {
         src: "/images/case-studies/highend-escapes-reservation.webp",
         alt: "The enquiry form, with its budget and trip length sliders",
+        chapter: "One form, doing all the work",
       },
     ],
     liveUrl: "https://www.bookhighendescapes.com/",
-    tools: ["REACT", "VITE", "FRAMER MOTION", "REACT ROUTER"],
+    tools: ["React", "Vite", "Framer Motion", "React Router"],
     study: {
       results: [
         { value: "2 weeks", label: "To design and build it" },
@@ -452,9 +490,9 @@ export const projects: Project[] = [
   {
     slug: "st-peters-agro",
     index: "04",
-    category: "FULL STACK DEVELOPMENT",
+    category: "Full stack development",
     year: "2026",
-    title: "ST. PETER'S AGRO",
+    title: "St. Peter's Agro",
     description:
       "A grocery storefront for a retailer in Nigeria. Customers browse a categorised catalog and check out entirely through WhatsApp, and an admin dashboard behind it lets the client manage the whole catalog themselves.",
     image: "/images/case-studies/st-peters-agro-hero.webp",
@@ -463,18 +501,21 @@ export const projects: Project[] = [
       {
         src: "/images/case-studies/st-peters-agro-shop.webp",
         alt: "Browsing the live catalog",
+        chapter: "The bug that told a shopper they'd made a mistake",
       },
       {
         src: "/images/case-studies/st-peters-agro-product.webp",
         alt: "A single product page",
+        chapter: "A rename that would have silently deleted pricing",
       },
       {
         src: "/images/case-studies/st-peters-agro-cart.webp",
         alt: "The cart, handing an order off to WhatsApp",
+        chapter: "Why WhatsApp instead of a checkout",
       },
     ],
     liveUrl: "https://stpetersagro.com/",
-    tools: ["REACT", "TYPESCRIPT", "VITE", "TAILWIND CSS", "SUPABASE", "VERCEL"],
+    tools: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "Vercel"],
     caseStudy:
       "St. Peter's Agro sells groceries and household stock in Nigeria. I built them a storefront and an admin dashboard: customers browse a categorised catalog and place orders through WhatsApp instead of a checkout, and the client runs the entire catalog themselves from the dashboard behind it, no payment gateway, on purpose. It's live and taking real orders at stpetersagro.com, and the catalog is the client's actual stock, loaded and maintained by them, not seed data.",
     study: {
@@ -526,9 +567,9 @@ export const projects: Project[] = [
   {
     slug: "seven-lugard",
     index: "05",
-    category: "FULL STACK DEVELOPMENT",
+    category: "Full stack development",
     year: "2026",
-    title: "SEVEN LUGARD",
+    title: "Seven Lugard",
     description:
       "A booking site and admin panel for serviced apartments in Enugu. Guests pick a room and request a stay, and staff run bookings, rooms, the gallery and the food menu themselves.",
     image: "/images/case-studies/seven-lugard-hero.webp",
@@ -537,14 +578,16 @@ export const projects: Project[] = [
       {
         src: "/images/case-studies/seven-lugard-gallery.webp",
         alt: "The photo and film gallery, managed from the admin panel",
+        chapter: "An admin panel for the front desk",
       },
       {
         src: "/images/case-studies/seven-lugard-menu.webp",
         alt: "The searchable food menu",
+        chapter: "An admin panel for the front desk",
       },
     ],
     liveUrl: "https://sevenlugard.com/",
-    tools: ["PHP", "MYSQL", "JAVASCRIPT", "PAYSTACK", "CPANEL"],
+    tools: ["PHP", "MySQL", "JavaScript", "Paystack", "cPanel"],
     caseStudy:
       "Seven Lugard runs serviced apartments in GRA, Enugu. I rebuilt their site and gave it an admin panel of its own, then moved the whole operation (domain, hosting, email and media) off the infrastructure it used to depend on. It's live at sevenlugard.com.",
     study: {
@@ -594,9 +637,9 @@ export const projects: Project[] = [
   {
     slug: "iron-league",
     index: "06",
-    category: "FULL STACK DEVELOPMENT",
+    category: "Full stack development",
     year: "2026",
-    title: "THE IRON LEAGUE",
+    title: "The Iron League",
     description:
       "The home of a Nigerian Clash Royale league: tournaments, standings, schedules and player profiles, with an admin panel that can run a whole season from group draw to final.",
     image: "/images/case-studies/iron-league-hero.webp",
@@ -605,17 +648,20 @@ export const projects: Project[] = [
       {
         src: "/images/case-studies/iron-league-season.webp",
         alt: "A finished season, leading with its champion",
+        chapter: "Bringing Season 1 with it",
       },
       {
         src: "/images/case-studies/iron-league-how-it-works.webp",
         alt: "The four stages of a season, explained for new players",
+        chapter: "A season as a runbook",
       },
       {
         src: "/images/case-studies/iron-league-rulebook.webp",
         alt: "The tournament rulebook",
+        chapter: STUDY_START,
       },
     ],
-    tools: ["NEXT.JS", "TYPESCRIPT", "TAILWIND CSS", "POSTGRES", "SUPABASE", "VERCEL"],
+    tools: ["Next.js", "TypeScript", "Tailwind CSS", "Postgres", "Supabase", "Vercel"],
     caseStudy:
       "The Iron League runs competitive Clash Royale in Nigeria: open playoffs, then groups, then a knockout. I rebuilt their site off Wix as a Next.js app on Postgres, brought Season 1's players and matches across with it, and built the admin panel that runs the next one.",
     study: {
@@ -659,9 +705,9 @@ export const projects: Project[] = [
   {
     slug: "jo-properties",
     index: "07",
-    category: "DESIGN, DEVELOPMENT & SEO",
+    category: "Design, development & SEO",
     year: "2026",
-    title: "JO PROPERTIES",
+    title: "JO Properties",
     description:
       "A listings site for a real estate agent in Lagos, with an admin panel for the team, a page per property that previews properly on WhatsApp, and the search work to get it found.",
     image: "/images/case-studies/jo-properties-hero.webp",
@@ -670,14 +716,16 @@ export const projects: Project[] = [
       {
         src: "/images/case-studies/jo-properties-listings.webp",
         alt: "All listings, with filters for type, bedrooms and price",
+        chapter: "The limit wasn't storage",
       },
       {
         src: "/images/case-studies/jo-properties-property.webp",
         alt: "A single property page",
+        chapter: "Making each listing its own page",
       },
     ],
     liveUrl: "https://thejoproperties.com/",
-    tools: ["JAVASCRIPT", "VERCEL FUNCTIONS", "VERCEL BLOB", "CLOUDINARY", "SEO"],
+    tools: ["JavaScript", "Vercel Functions", "Vercel Blob", "Cloudinary", "SEO"],
     caseStudy:
       "JO Properties sells and lets homes in Lekki, Ikoyi and Victoria Island. I built the listings site and the admin panel behind it, loaded their inventory, and did the technical SEO. It's live at thejoproperties.com.",
     study: {
@@ -728,7 +776,7 @@ export type Testimonial = {
   role?: string;
   company: string;
   /**
-   * The client's slug: matches a bubble in ClientCluster and, where one
+   * The client's slug: matches an entry in ClientReviews and, where one
    * exists, the case study the quote renders on.
    */
   project: string;
@@ -816,6 +864,12 @@ export const testimonials: Testimonial[] = [
 ];
 
 export type Service = {
+  /** Anchor on /services. */
+  id: string;
+  /** Short plain name for the homepage list. */
+  name: string;
+  /** One line under it on the homepage. */
+  line: string;
   title: string;
   /** Who it's for, in their terms rather than ours. */
   forWho: string;
@@ -830,7 +884,10 @@ export type Service = {
  */
 export const services: Service[] = [
   {
-    title: "WEBSITES THAT BRING IN WORK",
+    id: "websites",
+    name: "Business websites",
+    line: "So people who find you on Google or WhatsApp like what they see.",
+    title: "Websites that bring in work",
     forWho:
       "For businesses whose customers find them on Google or through a link on WhatsApp, and need to like what they see.",
     includes: [
@@ -842,7 +899,10 @@ export const services: Service[] = [
     proof: ["highend-escapes", "jo-properties"],
   },
   {
-    title: "BOOKING AND ORDERING",
+    id: "booking",
+    name: "Booking and ordering",
+    line: "Take bookings and orders without the phone or the ledger.",
+    title: "Booking and ordering",
     forWho:
       "For apartments, stores and services still taking bookings or orders by phone, notebook or ledger.",
     includes: [
@@ -854,7 +914,10 @@ export const services: Service[] = [
     proof: ["box55", "seven-lugard", "st-peters-agro"],
   },
   {
-    title: "WEB APPS AND DASHBOARDS",
+    id: "dashboards",
+    name: "Dashboards and web apps",
+    line: "Replace the spreadsheet you run the business from.",
+    title: "Web apps and dashboards",
     forWho:
       "For operations someone is running by hand in spreadsheets, page builders or their head.",
     includes: [
@@ -866,7 +929,10 @@ export const services: Service[] = [
     proof: ["iron-league", "azap"],
   },
   {
-    title: "MOBILE APPS",
+    id: "mobile",
+    name: "Mobile apps",
+    line: "iPhone and Android, built from one codebase.",
+    title: "Mobile apps",
     forWho: "For products that live on a phone: iOS and Android from one codebase.",
     includes: [
       "React Native and Expo",
@@ -877,7 +943,10 @@ export const services: Service[] = [
     proof: ["azap"],
   },
   {
-    title: "REBUILDS AND RESCUES",
+    id: "rebuilds",
+    name: "Rebuilds and fixes",
+    line: "Get your site back from an old developer or platform.",
+    title: "Rebuilds and rescues",
     forWho:
       "For sites stuck with a previous developer or a platform you've outgrown.",
     includes: [

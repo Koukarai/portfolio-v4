@@ -1,33 +1,21 @@
 import Link from "next/link";
-import Reveal from "@/components/Reveal";
-import SectionHeading from "@/components/SectionHeading";
 import { site } from "@/data/content";
 
+/** The closing call to action, shared by every page except /contact. */
 export default function ContactTeaser() {
   return (
     <section className="px-6 py-24 sm:px-10 lg:px-16 xl:px-24">
-      <SectionHeading title="START A PROJECT" />
-      <Reveal>
-        <h2 className="text-[clamp(2.5rem,8vw,6rem)] font-medium leading-[0.95] tracking-tight">
-          {site.ctaLead}
-          <br />
-          <span className="text-accent">{site.ctaHighlight}</span>
-        </h2>
-      </Reveal>
-      <Reveal delay={0.1}>
-        <p className="mt-8 max-w-md text-muted">{site.ctaBody}</p>
-      </Reveal>
-      {/* Reveal rather than a mask wipe: a wipe's resting state is clipped by
-          overflow-hidden rather than faded, so a missed trigger leaves the CTA
-          permanently invisible. That cost us this link once already. */}
-      <Reveal delay={0.15} className="mt-10">
-        <Link
-          href="/contact"
-          className="pill"
-        >
-          GET IN TOUCH
+      <h2 className="display-1">
+        {site.ctaLead}
+        <br />
+        <span className="text-accent">{site.ctaHighlight}</span>
+      </h2>
+      <div className="mt-10 flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+        <p className="max-w-md text-lg leading-relaxed text-muted">{site.ctaBody}</p>
+        <Link href="/contact" className="pill pill-solid">
+          Start a project
         </Link>
-      </Reveal>
+      </div>
     </section>
   );
 }
