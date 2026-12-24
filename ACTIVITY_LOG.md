@@ -5,12 +5,41 @@ was verified, and what's left.
 
 ---
 
+## 2026-12-24: Moving screens on phones, Next.js security update
+
+**Reported after release:** on phones, the homepage "Don't take my word for it"
+section showed a still grid. The moving version only ran on screens 960px wide
+or more.
+
+**Changed:** the project screens now fly past on phones and tablets too, with
+bigger tiles placed above and below the headline and a plain band behind the
+text so it stays readable. Visitors who turned on "reduce motion" still get the
+grid. Next.js went from 16.2.10 to 16.5.3, and three packages beneath it were
+patched, so nothing the live site runs has a known advisory. The remaining
+advisories are in the local lint tools, which are not part of the site.
+
+**Checked locally:** lint, types and build pass; the section moves at 360, 390,
+820, 844 (sideways) and 1440 wide, in dark, and at 390 in light, with no sideways
+scroll and no console errors.
+
+**Not live yet:** waiting for approval to release. Rollback point is `6829ae9`.
+
 ## 2026-12-23 — Redesign released
 
 Terrence confirmed that all the client reviews are approved and gave the go-ahead
 to deploy. The preview passed first: 13 pages load, no broken internal links, no
 sideways scroll at 375px, a made-up address gives a 404. Rollback point: the
 previous live deployment, commit `80f886c`.
+
+Live at terrence-builds.vercel.app from commit `6829ae9`. Checked on the live
+site: all 13 pages load and are open to Google, the sitemap lists all 13, no
+broken internal links, no console errors, and the Services nav works after
+scrolling.
+
+**Still open:** a real brief arriving by email; Search Console (verified, sitemap
+"Success", one page inspected); a Next.js security update (16.2.10 has published
+advisories, one rated critical; effect on this site not assessed); Safari,
+Firefox and a real phone.
 
 ---
 

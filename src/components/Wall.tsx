@@ -19,9 +19,11 @@ const tiles = projects.flatMap((p) =>
 /* Places around the middle of the screen, as percentages; the middle stays clear for the link. */
 const spots = [[4, 8], [70, 4], [26, 70], [80, 62], [2, 50], [48, 2], [62, 76], [16, 28], [78, 30], [6, 78], [38, 80], [56, 14], [84, 82], [22, 4]];
 
-/* The fly-through needs room and permission to move; otherwise it is a grid. */
-const FLY =
-  "(min-width: 60rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference)";
+/* The same for upright screens: tile centres, kept above and below the title. */
+const tallSpots = [[24, 16], [78, 84], [70, 22], [20, 78], [50, 8], [84, 70], [12, 30], [52, 92], [88, 10], [30, 88], [62, 28], [10, 66], [36, 24], [66, 76]];
+
+/* Without permission to move, the screens are a still grid. */
+const FLY = "(prefers-reduced-motion: no-preference)";
 
 function subscribe(onChange: () => void) {
   const query = window.matchMedia(FLY);
@@ -40,6 +42,7 @@ function Tile({
 }) {
   const tile = tiles[index];
   const [x, y] = spots[index % spots.length];
+  const [tallX, tallY] = tallSpots[index % tallSpots.length];
   const depth = -(index / tiles.length) * 3200;
   const z = useTransform(progress, [0, 1], [depth, depth + 3000]);
   // Fades in from the distance and out again before it passes the viewer.
@@ -49,7 +52,11 @@ function Tile({
 
   const shape = tile.phone ? "aspect-[585/1266]" : "aspect-[16/10]";
   const place = fly
-    ? `absolute left-(--x) top-(--y) -mt-[3vw] -ml-[3vw] shadow-2xl ${tile.phone ? "w-[8vw]" : "w-[17vw]"}`
+    ? `absolute left-(--x) top-(--y) -mt-[3vw] -ml-[3vw] shadow-2xl portrait:left-(--tall-x) portrait:top-(--tall-y) ${
+        tile.phone
+          ? "w-[8vw] portrait:-mt-[24vw] portrait:-ml-[11vw] portrait:w-[22vw]"
+          : "w-[17vw] portrait:-mt-[15vw] portrait:-ml-[24vw] portrait:w-[48vw]"
+      }`
     : "relative";
 
   return (
@@ -59,6 +66,8 @@ function Tile({
         {
           "--x": `${x}%`,
           "--y": `${y}%`,
+          "--tall-x": `${tallX}%`,
+          "--tall-y": `${tallY}%`,
           z: fly ? z : 0,
           opacity: fly ? opacity : 1,
         } as CSSProperties
@@ -68,7 +77,7 @@ function Tile({
         src={tile.src}
         alt=""
         fill
-        sizes="(min-width: 60rem) 320px, 33vw"
+        sizes="(orientation: portrait) 60vw, 320px"
         className="object-cover object-top"
       />
     </motion.div>
@@ -95,22 +104,23 @@ export default function Wall() {
       id="screens"
       aria-labelledby="wall-title"
       // Screen height for the pinned stage, plus 220% of it to scroll through.
-      className={fly ? "relative mt-24 h-[320svh]" : "relative px-6 pt-24 sm:px-10"}
+      // lvh, so a phone's collapsing address bar neither resizes nor uncovers it.
+      className={fly ? "relative mt-24 h-[320lvh]" : "relative px-6 pt-24 sm:px-10"}
     >
       <div
         className={
-          fly ? "sticky top-0 h-svh overflow-hidden" : "flex flex-col gap-16"
+          fly ? "sticky top-0 h-lvh overflow-hidden" : "flex flex-col gap-16"
         }
       >
         <div
           className={`flex flex-col items-center gap-6 text-center ${
-            fly ? "pointer-events-none absolute inset-0 z-10 justify-center" : ""
+            fly ? "pointer-events-none absolute inset-0 z-10 justify-center px-6" : ""
           }`}
         >
           {fly && (
             <div
               aria-hidden
-              className="absolute inset-x-[14%] inset-y-[18%] -z-10 bg-[radial-gradient(closest-side,var(--background)_45%,transparent)]"
+              className="absolute inset-x-[14%] inset-y-[18%] -z-10 bg-[radial-gradient(closest-side,var(--background)_45%,transparent)] max-[60rem]:inset-x-0 max-[60rem]:bg-[linear-gradient(transparent,var(--background)_35%,var(--background)_65%,transparent)] max-[60rem]:portrait:inset-y-[27%]"
             />
           )}
           <h2
