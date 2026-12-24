@@ -19,7 +19,13 @@ project, budget and timing, and offers email or phone for corrections. Names ove
 **Checked locally with faked sends:** 1440, 390, 360 and 844 wide, dark and light,
 a long name and a long address; no sideways scroll, no console errors.
 
-**Not live yet:** waiting for approval. Rollback point is `201a462`.
+**Released:** approved by Terrence and live from commit `4bbcc4c`. On the live
+site all 13 pages load, no internal links are broken, there are no console
+errors, and the new screen shows after a faked send at desktop and phone size.
+Rollback point is `201a462`.
+
+**Still open:** Search Console (verified, sitemap "Success", one page inspected);
+Firefox and desktop Safari.
 
 ## 2026-12-24: Phone layouts reworked
 
