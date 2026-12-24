@@ -22,7 +22,13 @@ advisories are in the local lint tools, which are not part of the site.
 820, 844 (sideways) and 1440 wide, in dark, and at 390 in light, with no sideways
 scroll and no console errors.
 
-**Not live yet:** waiting for approval to release. Rollback point is `6829ae9`.
+**Released:** approved by Terrence and live from commit `1be62aa`. On the live
+site all 13 pages load, no internal links are broken, there are no console
+errors, and the section moves at phone and desktop sizes. Rollback point is
+`6829ae9`.
+
+**Still open:** a real brief arriving by email; Search Console; Safari, Firefox
+and a real phone.
 
 ## 2026-12-23 — Redesign released
 
