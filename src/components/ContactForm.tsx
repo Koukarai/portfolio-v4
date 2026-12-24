@@ -139,8 +139,16 @@ function Answers({
   );
 }
 
+/** Their first name, unless it's too long to sit in the headline. */
+function firstName(name: string) {
+  const first = name.split(/\s+/)[0]!;
+  return first.length <= 14 ? first : "";
+}
+
 export default function ContactForm() {
   const [brief, setBrief] = useState<Brief>(EMPTY);
+  /** What was sent, kept to read back once the form itself is cleared. */
+  const [sent, setSent] = useState<Brief>(EMPTY);
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   /** False until the visitor has moved, so arriving doesn't steal focus. */
@@ -208,6 +216,11 @@ export default function ContactForm() {
     if (step !== DETAILS) return;
     if (!brief.message.trim()) return fail("Please say a little about it.", "message");
 
+    const trimmed = {
+      name: brief.name.trim(),
+      email: brief.email.trim(),
+      message: brief.message.trim(),
+    };
     setStatus("submitting");
     try {
       const res = await fetch("/api/contact", {
@@ -215,14 +228,13 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...brief,
-          name: brief.name.trim(),
-          email: brief.email.trim(),
-          message: brief.message.trim(),
+          ...trimmed,
         }),
       });
       const data = await res.json();
       if (!res.ok) return fail(data.error || "Something went wrong. Please try again.");
 
+      setSent({ ...brief, ...trimmed });
       setBrief(EMPTY);
       go(SENT);
     } catch {
@@ -345,13 +357,41 @@ export default function ContactForm() {
       ),
     },
     {
-      title: <span className="text-accent">Brief sent.</span>,
+      title: (
+        <span className="text-accent">
+          {firstName(sent.name) ? `Got it, ${firstName(sent.name)}.` : "Got it."}
+        </span>
+      ),
       body: (
-        <div className="flex flex-col items-start gap-8">
-          <p className="text-[clamp(1.5rem,3vw,2.75rem)] leading-snug tracking-[-0.02em]">
-            I&apos;ll get back to you soon.
+        <div>
+          <p className="text-[clamp(1.5rem,2.4vw,2.25rem)] leading-snug tracking-[-0.02em]">
+            Next, you&apos;ll hear from me with what I&apos;d build, what it costs and how long it
+            takes. I&apos;ll write to <span className="break-words text-accent">{sent.email}</span>.
           </p>
-          <Link href="/work" className="pill">
+          <dl className="mt-10 border-b border-border text-lg">
+            {[
+              ["Project", sent.projectType],
+              ["Budget", sent.budget],
+              ["Timing", sent.timeline],
+            ].map(([label, answer]) => (
+              <div key={label} className="grid grid-cols-[6rem_1fr] border-t border-border py-3">
+                <dt className="text-muted">{label}</dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-8 text-lg leading-relaxed text-foreground/80">
+            Wrong address, or something to add?{" "}
+            <a href={`mailto:${site.email}`} className={link}>
+              Email me
+            </a>{" "}
+            or{" "}
+            <a href={`tel:${site.phone}`} className={link}>
+              call
+            </a>
+            .
+          </p>
+          <Link href="/work" className="pill mt-8 min-h-11">
             See the work
           </Link>
         </div>

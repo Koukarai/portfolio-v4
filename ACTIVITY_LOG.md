@@ -5,6 +5,22 @@ was verified, and what's left.
 
 ---
 
+## 2026-12-24: Form delivery confirmed, new screen after sending
+
+**Confirmed by Terrence:** a real brief sent from the live contact form arrived,
+and the site looks good on a real phone. Both were open items.
+
+**Changed:** the "Brief sent. I'll get back to you soon." screen. It now greets
+the sender by first name, says what the reply will cover (the same promise as
+"Scope and quote" on Services) and which address it goes to, reads back the
+project, budget and timing, and offers email or phone for corrections. Names over
+14 letters are left out of the headline so it always fits.
+
+**Checked locally with faked sends:** 1440, 390, 360 and 844 wide, dark and light,
+a long name and a long address; no sideways scroll, no console errors.
+
+**Not live yet:** waiting for approval. Rollback point is `201a462`.
+
 ## 2026-12-24: Phone layouts reworked
 
 **Reported by Terrence:** on phones the site wasn't optimised; almost everything,
