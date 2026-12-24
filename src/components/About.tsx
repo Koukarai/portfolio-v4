@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, type FocusEvent, useRef } from "react";
 import Cover from "@/components/Cover";
+import Swipe from "@/components/Swipe";
 import { about, projects, site, type Stop } from "@/data/content";
 
 /**
@@ -52,7 +53,7 @@ function TimelineStop({ stop }: { stop: Stop }) {
   return (
     <li
       style={width(stopWidth(stop))}
-      className="relative reel:flex reel:h-full reel:w-(--w) reel:shrink-0 reel:items-end reel:gap-[5vw] reel:pb-40 reel:pr-[9vw]"
+      className="relative max-[60rem]:flex max-[60rem]:w-[min(84%,26rem)] max-[60rem]:flex-col max-[60rem]:pr-4 reel:flex reel:h-full reel:w-(--w) reel:shrink-0 reel:items-end reel:gap-[5vw] reel:pb-40 reel:pr-[9vw]"
     >
       <div className="reel:w-[34vw] reel:shrink-0">
         {stop.year && (
@@ -70,19 +71,19 @@ function TimelineStop({ stop }: { stop: Stop }) {
       </div>
 
       {stop.turn && (
-        <p className="mt-10 max-w-[26em] text-2xl reel:max-w-[19em] leading-[1.3] tracking-[-0.01em] reel:mt-0 reel:self-center reel:text-[min(2.3vw,4.2dvh)]">
+        <p className="mt-10 max-w-[26em] text-2xl max-[60rem]:mt-6 max-[60rem]:text-xl reel:max-w-[19em] leading-[1.3] tracking-[-0.01em] reel:mt-0 reel:self-center reel:text-[min(2.3vw,4.2dvh)]">
           {stop.turn}
         </p>
       )}
 
       {stop.projects && (
-        <div className="mt-8 flex flex-col gap-8 reel:mt-0 reel:flex-row reel:items-center reel:gap-[2.5vw] reel:self-center">
+        <div className="mt-8 flex flex-col gap-8 max-[60rem]:mt-6 max-[60rem]:flex-row max-[60rem]:gap-3 reel:mt-0 reel:flex-row reel:items-center reel:gap-[2.5vw] reel:self-center">
           <Screens slugs={stop.projects} />
         </div>
       )}
 
       {/* Where it sits on the line. */}
-      <p className="mt-6 text-muted reel:absolute reel:bottom-9 reel:left-0 reel:mt-0">
+      <p className="mt-6 text-muted max-[60rem]:mt-auto max-[60rem]:pt-6 reel:absolute reel:bottom-9 reel:left-0 reel:mt-0">
         <span
           aria-hidden
           className="absolute -top-[2.6rem] left-0 hidden size-3 rounded-full bg-accent reel:block"
@@ -95,8 +96,9 @@ function TimelineStop({ stop }: { stop: Stop }) {
 
 /**
  * "I came into tech sideways", so the page goes sideways: scrolling down moves
- * along the timeline. Phones, short windows and reduced motion get the same
- * markup as an ordinary page, through the `reel` variant.
+ * along the timeline. On phones you swipe the timeline instead. Short windows and
+ * reduced motion get the same markup as an ordinary page, through the `reel`
+ * variant.
  */
 export default function About() {
   const ref = useRef<HTMLDivElement>(null);
@@ -163,11 +165,14 @@ export default function About() {
             </div>
           </header>
 
-          <ol className="mt-24 flex flex-col gap-24 reel:mt-0 reel:h-full reel:flex-row reel:gap-0">
+          <Swipe
+            as="ol"
+            className="mt-20 flex flex-col gap-24 max-[60rem]:flex-row max-[60rem]:gap-4 reel:mt-0 reel:h-full reel:flex-row reel:gap-0"
+          >
             {about.timeline.map((stop) => (
               <TimelineStop key={stop.when} stop={stop} />
             ))}
-          </ol>
+          </Swipe>
 
           <section
             style={width(CLOSING)}

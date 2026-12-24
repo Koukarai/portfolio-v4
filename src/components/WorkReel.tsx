@@ -142,17 +142,17 @@ function Reel({
 /** Phones, short windows and reduced motion: every project, one after another. */
 function List({ projects }: { projects: Project[] }) {
   return (
-    <ul className="mt-14 grid gap-14 px-6 sm:grid-cols-2 sm:gap-x-8 sm:px-10 lg:px-16 xl:px-24 reel:hidden">
+    <ul className="mt-10 grid gap-12 px-6 sm:grid-cols-2 sm:gap-x-8 sm:px-10 lg:px-16 xl:px-24 reel:hidden">
       {projects.map((project, i) => (
         <li key={project.slug} className={i === 0 ? "sm:col-span-2" : undefined}>
           <Link href={`/work/${project.slug}`} className="group block">
             <span className="relative block aspect-[2/1] overflow-hidden rounded-xl bg-surface">
               <Cover project={project} eager={i === 0} />
             </span>
-            <h2 className="mt-5 text-4xl font-medium leading-none tracking-tight transition-colors group-hover:text-accent">
+            <h2 className="mt-4 text-3xl font-medium leading-none tracking-tight transition-colors group-hover:text-accent">
               {project.title}
             </h2>
-            <p className="mt-3 max-w-[60ch] leading-relaxed text-muted">{project.description}</p>
+            <p className="mt-2 line-clamp-2 max-w-[60ch] leading-relaxed text-muted">{project.description}</p>
           </Link>
         </li>
       ))}

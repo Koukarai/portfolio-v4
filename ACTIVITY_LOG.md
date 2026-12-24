@@ -5,6 +5,28 @@ was verified, and what's left.
 
 ---
 
+## 2026-12-24: Phone layouts reworked
+
+**Reported by Terrence:** on phones the site wasn't optimised; almost everything,
+notably "What I build" and the reviews, was stacked in one long column.
+
+**Changed, below 960px wide only:**
+- "What I build", the reviews, the About timeline, the service screenshots and
+  the "How it works" steps are now rows you swipe sideways. The next card shows
+  at the edge and a line marks how far along you are (new `Swipe` component).
+- "What I build" now shows a project screenshot per service on phones.
+- Work page: smaller gaps, and descriptions cut to two lines.
+- Footer: link groups sit side by side.
+
+Page length at 390 x 844, in screens: home 10.4 to 7.4, About 7.4 to 4.4, Work
+5.4 to 4.4, Services 11.1 to 9.4. Case study articles were left as they are.
+
+**Checked locally:** swiping at 360, 390, 768 and 844 wide, no sideways page
+scroll, no console errors; text and link positions on desktop (1100 and 1440)
+match the live site.
+
+**Not live yet:** waiting for approval. Rollback point is `1be62aa`.
+
 ## 2026-12-24: Moving screens on phones, Next.js security update
 
 **Reported after release:** on phones, the homepage "Don't take my word for it"

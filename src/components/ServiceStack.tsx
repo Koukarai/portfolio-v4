@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { FocusEvent } from "react";
 import { LuPlus } from "react-icons/lu";
 import Cover from "@/components/Cover";
+import Swipe from "@/components/Swipe";
 import { projects, services } from "@/data/content";
 
 /** Tabbing back into a panel another one has covered has to uncover it. */
@@ -27,7 +28,7 @@ export default function ServiceStack() {
           <div id={service.id} />
           <article
             onFocus={uncover}
-            className="grid gap-10 rounded-t-[2rem] border-t border-border bg-background px-6 py-16 sm:px-10 reel:sticky reel:top-0 reel:h-dvh reel:grid-cols-[1fr_auto] reel:items-center reel:gap-[5vw] reel:px-16 reel:py-0 xl:reel:px-24"
+            className="grid grid-cols-[minmax(0,1fr)] gap-10 rounded-t-[2rem] border-t border-border bg-background px-6 py-14 sm:px-10 reel:sticky reel:top-0 reel:h-dvh reel:grid-cols-[1fr_auto] reel:items-center reel:gap-[5vw] reel:px-16 reel:py-0 xl:reel:px-24"
           >
             <div>
               <h2 className="text-[clamp(2.5rem,11vw,5rem)] font-medium leading-[0.96] tracking-[-0.045em] reel:text-[min(5.4vw,11dvh)]">
@@ -47,7 +48,7 @@ export default function ServiceStack() {
             </div>
 
             {/* One or two screens take the full width; a third shares a row. */}
-            <ul
+            <Swipe
               className={`grid grid-cols-2 gap-x-4 gap-y-5 ${
                 service.proof.length === 2
                   ? "reel:w-[min(44vw,calc(100dvh-11rem))]"
@@ -59,7 +60,9 @@ export default function ServiceStack() {
                 return (
                   <li
                     key={slug}
-                    className={service.proof.length === 3 && i > 0 ? "" : "col-span-2"}
+                    className={`${service.proof.length === 1 ? "max-[60rem]:w-full" : "max-[60rem]:w-[min(84%,26rem)]"} ${
+                      service.proof.length === 3 && i > 0 ? "" : "col-span-2"
+                    }`}
                   >
                     <Link href={`/work/${slug}`} className="group block">
                       <span className="relative block aspect-[2/1] overflow-hidden rounded-xl bg-surface transition-[scale] duration-500 ease-out-expo group-hover:scale-[1.015]">
@@ -72,7 +75,7 @@ export default function ServiceStack() {
                   </li>
                 );
               })}
-            </ul>
+            </Swipe>
           </article>
         </div>
       ))}

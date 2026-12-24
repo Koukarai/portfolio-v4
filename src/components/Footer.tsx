@@ -7,8 +7,8 @@ import { footer, navLinks, site } from "@/data/content";
 export default function Footer() {
   return (
     <footer className="mt-24 rounded-t-3xl border-t border-border bg-foreground/[0.03] pt-16">
-      <div className="grid grid-cols-1 gap-10 px-6 sm:grid-cols-2 sm:px-10 lg:grid-cols-4 lg:px-16 xl:px-24">
-        <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-10 px-6 sm:px-10 lg:grid-cols-4 lg:px-16 xl:px-24">
+        <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
           <Logo className="h-8 w-auto" />
           <p className="max-w-xs text-sm text-muted">{footer.tagline}</p>
         </div>
@@ -59,7 +59,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="col-span-2 grid grid-cols-subgrid gap-6 lg:col-span-1 lg:flex lg:flex-col">
           {footer.ctas.map((cta) => (
             <a
               key={cta.label}

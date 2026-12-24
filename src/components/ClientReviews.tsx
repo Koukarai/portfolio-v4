@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import Swipe from "@/components/Swipe";
 import { projects, testimonials } from "@/data/content";
 
 /**
- * One review per client, all visible at once, in this order. Each slug needs
+ * One review per client, in this order: all visible at once on wide screens, one
+ * to swipe at a time on phones. Each slug needs
  * two square, transparent logos in public/images/clients/: <slug>-light.webp
  * and <slug>-dark.webp.
  */
@@ -20,14 +22,14 @@ const clients = [
 
 export default function ClientReviews() {
   return (
-    <ul className="gap-x-12 md:columns-2 xl:columns-3">
+    <Swipe className="gap-x-12 min-[60rem]:columns-2 xl:columns-3">
       {clients.map((slug) => {
         const review = testimonials.find((t) => t.project === slug)!;
         const hasProject = projects.some((p) => p.slug === slug);
         return (
-          <li key={slug} className="break-inside-avoid border-t border-border py-8">
-            <figure>
-              <blockquote className="text-xl leading-snug">
+          <li key={slug} className="break-inside-avoid max-[60rem]:w-[min(86%,26rem)] max-[60rem]:rounded-2xl max-[60rem]:bg-surface max-[60rem]:p-6 min-[60rem]:border-t min-[60rem]:border-border min-[60rem]:py-8">
+            <figure className="flex h-full flex-col justify-between">
+              <blockquote className="text-[1.375rem] leading-snug min-[60rem]:text-xl">
                 &ldquo;{review.quote}&rdquo;
               </blockquote>
               <figcaption className="mt-6 flex items-center gap-4">
@@ -63,6 +65,6 @@ export default function ClientReviews() {
           </li>
         );
       })}
-    </ul>
+    </Swipe>
   );
 }
