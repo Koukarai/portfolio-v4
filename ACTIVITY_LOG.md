@@ -25,7 +25,13 @@ Page length at 390 x 844, in screens: home 10.4 to 7.4, About 7.4 to 4.4, Work
 scroll, no console errors; text and link positions on desktop (1100 and 1440)
 match the live site.
 
-**Not live yet:** waiting for approval. Rollback point is `1be62aa`.
+**Released:** approved by Terrence and live from commit `201a462`. On the live
+site all 13 pages load, no internal links are broken, there are no console
+errors, and swiping works on the home, About and Services pages at phone size.
+Rollback point is `1be62aa`.
+
+**Still open:** a real brief arriving by email; Search Console; Safari, Firefox
+and a real phone.
 
 ## 2026-12-24: Moving screens on phones, Next.js security update
 
