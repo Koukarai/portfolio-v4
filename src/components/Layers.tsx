@@ -81,36 +81,54 @@ function Accounts() {
 /**
  * The opening of /services. A site faces you, then tips over and comes apart
  * into its layers as you scroll. All of it hangs off one number, --p: 0 is
- * whole, 1 is apart. Phones, short windows and reduced motion hold it at 1.
+ * whole, 1 is apart. Wide screens pin the scene while it happens. Phones and
+ * short windows don't: it happens as the site scrolls up the screen, with the
+ * list below it. Reduced motion holds it at 1.
  */
 export default function Layers() {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
+  const site = useRef<HTMLDivElement>(null);
+  const { scrollY, scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   });
-  // Comes apart, then holds long enough to be read.
-  const apart = useTransform(scrollYProgress, [0.02, 0.7], [0, 1]);
-  const s = useSpring(apart, { stiffness: 140, damping: 30, mass: 0.4 });
+  const apart = useTransform(() => {
+    const y = scrollY.get();
+    const progress = scrollYProgress.get();
+    if (!ref.current || !site.current) return 0;
+    const screen = window.innerHeight;
+    // Pinned: comes apart, then holds long enough to be read.
+    const scene = ref.current.firstElementChild!;
+    if (getComputedStyle(scene).position === "sticky") return (progress - 0.02) / 0.68;
+    // Not pinned: starts once the site is well on screen, or at the first
+    // scroll if it already is, and is done before it leaves.
+    const top = site.current.getBoundingClientRect().top + y;
+    return (y - Math.max(0, top - screen * 0.55)) / (screen * 0.3);
+  });
+  const clamped = useTransform(apart, [0, 1], [0, 1]);
+  const s = useSpring(clamped, { stiffness: 140, damping: 30, mass: 0.4 });
 
   return (
     // The scene runs up behind the nav, so only its text takes the pointer.
     <section ref={ref} className="pointer-events-none reel:-mt-20 reel:h-[270dvh]">
       <motion.div
         style={{ "--s": s } as unknown as CSSProperties}
-        className="grid gap-12 overflow-clip px-6 pt-16 [--p:1] [--plate:min(62vw,28rem)] sm:px-10 reel:sticky reel:top-0 reel:h-dvh reel:grid-cols-[1fr_1fr] reel:items-center reel:gap-8 reel:px-16 reel:pt-0 reel:[--p:var(--s)] reel:[--plate:min(39vw,60dvh)] xl:reel:px-24"
+        className="grid gap-4 overflow-clip px-6 pt-10 [--grow:0.35] [--p:1] [--plate:min(62vw,28rem)] motion-safe:[--p:var(--s)] sm:px-10 reel:sticky reel:top-0 reel:h-dvh reel:grid-cols-[1fr_1fr] reel:items-center reel:gap-8 reel:px-16 reel:pt-0 reel:[--grow:0.08] reel:[--plate:min(39vw,60dvh)] xl:reel:px-24"
       >
-        <div className="pointer-events-auto relative z-10">
-          <h1 className="text-[clamp(2.25rem,10vw,5rem)] font-medium leading-[0.96] tracking-[-0.045em] reel:whitespace-nowrap reel:text-[min(4.7vw,10dvh)]">
-            The whole thing,
-            <br />
-            <span className="text-accent">not just the screens.</span>
-          </h1>
-          <p className="mt-6 max-w-[34em] text-lg leading-relaxed text-foreground/80">
-            Design, build, the database behind it and getting it live. Every
-            service below links to work that&apos;s already built.
-          </p>
-          <ol className="mt-10 max-w-lg reel:mt-[5dvh]">
+        {/* On phones the site sits between the opening and the list. */}
+        <div className="pointer-events-auto contents reel:relative reel:z-10 reel:block">
+          <div>
+            <h1 className="text-[clamp(2.25rem,10vw,5rem)] font-medium leading-[0.96] tracking-[-0.045em] reel:whitespace-nowrap reel:text-[min(4.7vw,10dvh)]">
+              The whole thing,
+              <br />
+              <span className="text-accent">not just the screens.</span>
+            </h1>
+            <p className="mt-6 max-w-[34em] text-lg leading-relaxed text-foreground/80">
+              Design, build, the database behind it and getting it live. Every
+              service below links to work that&apos;s already built.
+            </p>
+          </div>
+          <ol className="order-1 max-w-lg reel:mt-[5dvh]">
             {layers.map(({ name, line }, i) => (
               <li
                 key={name}
@@ -125,6 +143,7 @@ export default function Layers() {
         </div>
 
         <div
+          ref={site}
           aria-hidden
           className="flex h-[calc(var(--plate)*1.4)] items-center justify-center reel:h-full"
         >
@@ -132,7 +151,7 @@ export default function Layers() {
             className="relative aspect-[2/1] w-(--plate) transform-3d"
             style={{
               transform:
-                "scale(calc(1.08 - var(--p) * 0.08)) rotateX(calc(var(--p) * 56deg)) rotateZ(calc(var(--p) * -36deg))",
+                "scale(calc(1 + (1 - var(--p)) * var(--grow))) rotateX(calc(var(--p) * 56deg)) rotateZ(calc(var(--p) * -36deg))",
             }}
           >
             {layers.map(({ name, face }, i) => (

@@ -5,6 +5,21 @@ was verified, and what's left.
 
 ---
 
+## 2026-12-25: Services graphic animates on phones
+
+**Reported by Terrence:** the graphic of a site coming apart, at the top of
+Services, didn't move on phones. It was only animated on wide screens and shown
+already apart everywhere else.
+
+**Changed:** on phones, tablets and short windows it now starts whole and comes
+apart as you scroll, with the four parts listed under it as they appear. Visitors
+with "reduce motion" on still see it apart and still.
+
+**Checked locally:** 390, 360, 844 (sideways), 820 and 1440 wide, reloading
+partway down, and reduced motion; no sideways scroll and no console errors.
+
+**Not live yet:** waiting for approval. Rollback point is `51e35df`.
+
 ## 2026-12-25: Share card, faster first load, footer details
 
 **Changed:**
