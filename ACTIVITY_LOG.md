@@ -18,7 +18,10 @@ with "reduce motion" on still see it apart and still.
 **Checked locally:** 390, 360, 844 (sideways), 820 and 1440 wide, reloading
 partway down, and reduced motion; no sideways scroll and no console errors.
 
-**Not live yet:** waiting for approval. Rollback point is `51e35df`.
+**Released:** approved by Terrence and live from commit `57f3892`. On the live
+site all 13 pages load, no internal links are broken, there are no console
+errors, and the graphic comes apart at phone and desktop size. Rollback point is
+`51e35df`.
 
 ## 2026-12-25: Share card, faster first load, footer details
 
