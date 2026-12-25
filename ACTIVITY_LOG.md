@@ -16,8 +16,16 @@ was verified, and what's left.
 - Footer links are taller, so easier to tap, and light mode's grey text is
   slightly darker to pass the contrast guideline.
 
-**Not live yet:** both of today's entries are waiting for approval. Rollback
-point is `4bbcc4c`.
+**Measured** on a simulated slow phone connection: the homepage downloads about
+440 KB up front, down from about 660 KB. The mascot shows at roughly 2.8 seconds
+against 3.0, still over the 2.5 second target; runs varied by a second or more.
+
+**Released:** both of today's entries, approved by Terrence, live from commit
+`51e35df`. On the live site all 13 pages load, no internal links are broken,
+there are no console errors, the new share card is served, and all 30
+screenshots load once scrolled to. Rollback point is `4bbcc4c`.
+
+**Still open:** Search Console; Firefox and desktop Safari.
 
 ## 2026-12-25: Mascot's eyes redrawn
 
