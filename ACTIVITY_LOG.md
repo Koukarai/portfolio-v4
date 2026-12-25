@@ -5,6 +5,33 @@ was verified, and what's left.
 
 ---
 
+## 2026-12-25: Share card, faster first load, footer details
+
+**Changed:**
+- The card shown when the link is shared now has the mascot on it. Its picture is
+  `src/assets/og-mascot.png`; retake it if the mascot's eyes change again.
+- The homepage's 30 "Take a look" screenshots were loading before anyone
+  scrolled. They now wait until the section is half a screen away, and the
+  mascot and About photo load first.
+- Footer links are taller, so easier to tap, and light mode's grey text is
+  slightly darker to pass the contrast guideline.
+
+**Not live yet:** both of today's entries are waiting for approval. Rollback
+point is `4bbcc4c`.
+
+## 2026-12-25: Mascot's eyes redrawn
+
+**Asked for by Terrence:** more definition in the mascot's pupils, which were flat
+black dots.
+
+**Changed:** each eye now has a brown iris with a dark rim, a pupil, two small
+highlights and a shadow from the eyelid. The eye openings were traced from the
+image, so the iris tucks behind the lids. It still follows the cursor, and stays
+still for visitors with "reduce motion" on.
+
+**Checked locally:** desktop in dark and light, phone size, and looking to four
+corners; no console errors.
+
 ## 2026-12-24: Form delivery confirmed, new screen after sending
 
 **Confirmed by Terrence:** a real brief sent from the live contact form arrived,

@@ -38,7 +38,8 @@ export default function Hero() {
             src="/images/hero-graphic.png"
             alt=""
             fill
-            priority
+            preload
+            fetchPriority="high"
             sizes="(min-width: 1024px) 576px, 352px"
             className="object-cover object-bottom"
           />

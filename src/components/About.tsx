@@ -158,7 +158,8 @@ export default function About() {
                 src={about.headshot}
                 alt={site.name}
                 fill
-                priority
+                preload
+                fetchPriority="high"
                 sizes="(min-width: 60rem) 30vw, 100vw"
                 className="object-cover"
               />

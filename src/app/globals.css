@@ -25,7 +25,7 @@
 .light {
   --background: #f2f2f0;
   --foreground: #0a0a0a;
-  --muted: #6b6b67;
+  --muted: #656561;
   --accent: #189d4f;
   --border: rgba(10, 10, 10, 0.1);
   /* red-500 is only 3.36:1 here, which fails AA. red-700 gives 5.77:1. */

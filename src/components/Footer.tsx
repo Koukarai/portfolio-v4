@@ -17,11 +17,11 @@ export default function Footer() {
           <span className="font-mono text-xs text-muted">
             Explore
           </span>
-          <ul className="mt-4 flex flex-col gap-2">
+          <ul className="mt-3 flex flex-col">
             <li>
               <Link
                 href="/"
-                className="text-sm transition-colors hover:text-accent"
+                className="block w-fit py-1.5 text-sm transition-colors hover:text-accent max-sm:py-2.5"
               >
                 Home
               </Link>
@@ -30,7 +30,7 @@ export default function Footer() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-sm transition-colors hover:text-accent"
+                  className="block w-fit py-1.5 text-sm transition-colors hover:text-accent max-sm:py-2.5"
                 >
                   {link.label}
                 </Link>
@@ -43,14 +43,14 @@ export default function Footer() {
           <span className="font-mono text-xs text-muted">
             Follow me
           </span>
-          <ul className="mt-4 flex flex-col gap-2">
+          <ul className="mt-3 flex flex-col">
             {site.socials.map((social) => (
               <li key={social.label}>
                 <a
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm transition-colors hover:text-accent"
+                  className="block w-fit py-1.5 text-sm transition-colors hover:text-accent max-sm:py-2.5"
                 >
                   {social.label}
                 </a>
@@ -86,7 +86,7 @@ export default function Footer() {
           <span>
             {site.name} © {new Date().getFullYear()}
           </span>
-          <Link href="/privacy" className="transition-colors hover:text-accent">
+          <Link href="/privacy" className="-my-3 py-3 transition-colors hover:text-accent">
             Privacy policy
           </Link>
         </div>

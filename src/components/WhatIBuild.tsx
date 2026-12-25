@@ -29,7 +29,7 @@ export default function WhatIBuild() {
                   aria-hidden
                   className="relative overflow-hidden bg-surface max-[60rem]:order-first max-[60rem]:mb-3 max-[60rem]:aspect-[4/3] max-[60rem]:rounded-xl min-[60rem]:hidden xl:block xl:h-24 xl:rotate-6 xl:scale-90 xl:rounded-lg xl:opacity-0 xl:shadow-2xl xl:transition-[opacity,rotate,scale] xl:duration-500 xl:ease-out-expo xl:group-hover:-rotate-3 xl:group-hover:scale-100 xl:group-hover:opacity-100 xl:group-focus-visible:-rotate-3 xl:group-focus-visible:scale-100 xl:group-focus-visible:opacity-100"
                 >
-                  <Cover project={project} sizes="(min-width: 60rem) 160px, 100vw" />
+                  <Cover project={project} sizes="(min-width: 60rem) 160px, 60vw" />
                 </span>
               </Link>
             </li>

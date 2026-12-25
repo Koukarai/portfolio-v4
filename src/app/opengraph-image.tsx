@@ -15,6 +15,9 @@ export default async function Image() {
     ),
   );
 
+  // The homepage mascot with its eyes drawn in, looking at the headline.
+  const mascot = await readFile(join(process.cwd(), "src/assets/og-mascot.png"), "base64");
+
   return new ImageResponse(
     (
       <div
@@ -30,15 +33,22 @@ export default async function Image() {
           fontFamily: "Geist",
         }}
       >
+        <img
+          src={`data:image/png;base64,${mascot}`}
+          alt=""
+          width={362}
+          height={570}
+          style={{ position: "absolute", right: 56, bottom: 0 }}
+        />
         <div style={{ fontSize: 34, color: "#c9ff3c", display: "flex" }}>Terrence</div>
 
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 640 }}>
           <div
             style={{
-              fontSize: 124,
+              fontSize: 92,
               fontWeight: 500,
               lineHeight: 0.95,
-              letterSpacing: -4,
+              letterSpacing: -3.5,
               display: "flex",
             }}
           >

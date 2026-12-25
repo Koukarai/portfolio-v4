@@ -3,6 +3,7 @@
 import {
   motion,
   MotionValue,
+  useInView,
   useScroll,
   useSpring,
   useTransform,
@@ -33,10 +34,12 @@ function subscribe(onChange: () => void) {
 
 function Tile({
   index,
+  load,
   fly,
   progress,
 }: {
   index: number;
+  load: boolean;
   fly: boolean;
   progress: MotionValue<number>;
 }) {
@@ -73,13 +76,15 @@ function Tile({
         } as CSSProperties
       }
     >
-      <Image
-        src={tile.src}
-        alt=""
-        fill
-        sizes="(orientation: portrait) 60vw, 320px"
-        className="object-cover object-top"
-      />
+      {load && (
+        <Image
+          src={tile.src}
+          alt=""
+          fill
+          sizes="(orientation: portrait) 60vw, 320px"
+          className="object-cover object-top"
+        />
+      )}
     </motion.div>
   );
 }
@@ -92,6 +97,9 @@ export default function Wall() {
     () => window.matchMedia(FLY).matches,
     () => false
   );
+  // Browsers fetch lazy images from a long way off, which here means all of them
+  // competing with the top of the page. Wait until this is half a screen away.
+  const near = useInView(root, { once: true, margin: "50% 0px" });
   const { scrollYProgress } = useScroll({
     target: root,
     offset: ["start start", "end end"],
@@ -142,7 +150,7 @@ export default function Wall() {
           }
         >
           {tiles.map((t, i) => (
-            <Tile key={t.src} index={i} fly={fly} progress={progress} />
+            <Tile key={t.src} index={i} load={near} fly={fly} progress={progress} />
           ))}
         </div>
       </div>
